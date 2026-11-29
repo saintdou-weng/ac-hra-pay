@@ -342,8 +342,8 @@
     var h = dropHtml();
     if (inbox.length) {
       h += '<div class="hph-sec">📥 ' + esc(L('群組收到的檔案（尚未匯入）', 'Files received in the group (not imported yet)', 'ឯកសារពីក្រុម')) + ' · ' + inbox.length + '</div><div class="hph-list">' +
-        inbox.map(function (x, i) { return '<label class="hph-row"><input type="checkbox" data-inbox="' + i + '" checked><span class="fn"><b>' + esc(x.name) + '</b><small>' + esc((x.from || '') + ' · ' + (x.at || '') + ' · ' + kb(x.size || 0)) + '</small></span><span></span></label>'; }).join('') +
-        '</div><div class="hph-act"><button class="hph-sub" data-act="inbox">📥 ' + esc(L('把勾選的群組檔案加入下方清單', 'Add the ticked group files to the list below', 'បន្ថែម')) + '</button></div>';
+        inbox.map(function (x, i) { return '<label class="hph-row"><input type="checkbox" data-inbox="' + i + '" checked><span class="fn"><b>' + esc(x.name) + '</b><small>' + esc((x.from || '') + ' · ' + (x.at || '') + ' · ' + kb(x.size || 0)) + '</small></span><span><button type="button" class="hph-sub" data-inbox-x="' + i + '" title="' + esc(L('已處理／不用匯入，從清單移除', 'Done / not needed — remove', 'រួចរាល់')) + '" style="padding:4px 9px">✕</button></span></label>'; }).join('') +
+        '</div><div class="hph-act"><button class="hph-sub" data-act="inbox">📥 ' + esc(L('把勾選的群組檔案加入下方清單', 'Add the ticked group files to the list below', 'បន្ថែម')) + '</button><button class="hph-sub" data-act="inbox-done">✅ ' + esc(L('勾選的都已處理（移除）', 'Ticked ones are done (remove)', 'សម្គាល់រួចរាល់')) + '</button></div>';
     }
     if (items.length) {
       h += '<div class="hph-sec">' + esc(L('準備匯入', 'Ready to import', 'រៀបចំនាំចូល')) + ' · ' + items.length + '</div><div class="hph-list">' + items.map(function (it, i) {
@@ -371,6 +371,9 @@
     var go = host.querySelector('[data-act=go]'); if (go) go.onclick = function () { api.importPicked(); };
     var cl = host.querySelector('[data-act=clear]'); if (cl) cl.onclick = function () { items = []; render(); };
     var ib = host.querySelector('[data-act=inbox]'); if (ib) ib.onclick = function () { addInboxPicked(host); };
+    host.querySelectorAll('[data-inbox-x]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var x = inbox[+b.dataset.inboxX]; if (!x) return; dismissInbox([x]); }; });
+    var idn = host.querySelector('[data-act=inbox-done]'); if (idn) idn.onclick = function () { var picks = Array.prototype.slice.call(host.querySelectorAll('[data-inbox]')).filter(function (c) { return c.checked; }).map(function (c) { return inbox[+c.dataset.inbox]; }).filter(Boolean); if (!picks.length) return;
+      if (!confirm(L('把勾選的 ' + picks.length + ' 個群組檔案標成「已處理」？（不會刪檔，只是不再列在這裡）', 'Mark ' + picks.length + ' group file(s) as done? (files are not deleted)', 'សម្គាល់រួចរាល់?'))) return; dismissInbox(picks); };
   }
   function results(html, append) {
     [modal && modal.querySelector('[data-results]'), embedRoot && embedRoot.querySelector('[data-results]')].forEach(function (r) { if (r) r.innerHTML = append ? r.innerHTML + html : html; });
@@ -401,6 +404,8 @@
         await classify(it);
         var prev = it.hash && log[it.hash];
         if (prev) { it.before = new Date(prev.at).toLocaleDateString(); if (!it.tool) it.tool = prev.tool; it.ask = !it.tool; }
+        /* 2026-11-29 Paul：群組檔案其實已匯入過（內容一樣）→ 直接把群組收件匣那筆標成已處理，不再一直出現 */
+        if (prev && it.inboxId) { hideIds([it.inboxId]); inbox = inbox.filter(function (x) { return x.id !== it.inboxId; }); } if (prev && it.inboxId) inboxDone([it.inboxId], prev.tool || '', { period: '', text: 'already imported ' + (prev.name || '') });
         it.pick = !it.unsupported && !it.before && !!it.tool;
       }
       items.push(it);
@@ -508,7 +513,12 @@
     var j = await r.json(); if (!j || j.ok === false) throw new Error(j && j.error || 'GAS'); return j.data || j;
   }
   async function refreshInbox() {
-    try { var d = await gasGet('action=inboxList'); inbox = Array.isArray(d.items) ? d.items.filter(function (x) { return !x.done; }) : []; }
+    try { var d = await gasGet('action=inboxList'), hid = hiddenIds(); inbox = Array.isArray(d.items) ? d.items.filter(function (x) { return !x.done && !hid[x.id]; }) : [];
+      /* 2026-11-29：這台匯入紀錄裡有同名檔（已經從別的地方匯入過）→ 自動標已處理 */
+      var lg = await logRead(), names = {}; Object.keys(lg).forEach(function (k) { var v = lg[k]; if (v && v.name) names[String(v.name).trim().toLowerCase()] = v; });
+      var auto = inbox.filter(function (x) { return names[String(x.name || '').trim().toLowerCase()]; });
+      if (auto.length) { hideIds(auto.map(function (x) { return x.id; })); inbox = inbox.filter(function (x) { return auto.indexOf(x) < 0; }); gasPost({ action: 'inboxDone', ids: auto.map(function (x) { return x.id; }), tool: 'auto', period: '', note: 'same file name already imported on this device' }).catch(function () {}); }
+    }
     catch (_) { inbox = []; }
     updateBadges(); render();
   }
@@ -526,7 +536,13 @@
       } catch (e) { results('<div class="hph-res bad">' + esc(x.name + ' — ' + ((e && e.message) || e)) + '</div>', true); }
     }
   }
-  function inboxDone(ids, t, r) { gasPost({ action: 'inboxDone', ids: ids, tool: t, period: r.period || '', note: String(r.text || '').slice(0, 300) }).then(refreshInbox, function () {}); }
+  /* 2026-11-29：手動標已處理（不刪雲端檔），畫面立即移除 */
+  var HID_KEY = 'hph_inbox_hidden_v1';
+  function hiddenIds() { try { return JSON.parse(localStorage.getItem(HID_KEY) || '{}') || {}; } catch (_) { return {}; } }
+  function hideIds(ids) { try { var h = hiddenIds(), now = Date.now(); ids.forEach(function (i) { h[i] = now; }); Object.keys(h).forEach(function (k) { if (now - h[k] > 180 * 864e5) delete h[k]; }); localStorage.setItem(HID_KEY, JSON.stringify(h)); } catch (_) {} }
+  function dismissInbox(list) { var ids = list.map(function (x) { return x.id; }); hideIds(ids); inbox = inbox.filter(function (x) { return ids.indexOf(x.id) < 0; }); render(); var doc = document; doc.querySelectorAll('[data-hph-badge]').forEach(function (b) { b.textContent = inbox.length ? String(inbox.length) : ''; b.style.display = inbox.length ? '' : 'none'; });
+    gasPost({ action: 'inboxDone', ids: ids, tool: 'manual', period: '', note: 'marked done by user' }).then(refreshInbox, function (e) { results('<div class="hph-res bad">⚠️ ' + esc(L('雲端標記失敗，下次打開可能還會出現：', 'Cloud mark failed; may reappear: ', 'បរាជ័យ: ') + ((e && e.message) || e)) + '</div>', true); }); }
+  function inboxDone(ids, t, r) { hideIds(ids); gasPost({ action: 'inboxDone', ids: ids, tool: t, period: r.period || '', note: String(r.text || '').slice(0, 300) }).then(refreshInbox, function () {}); }
 
   /* ══ 頁首按鈕：每頁最上面（有固定頁首就放進頁首，沒有就固定在右上角） ══ */
   function barHtml() {
