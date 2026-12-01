@@ -1185,12 +1185,38 @@ window.sdxImportPlan=function(wb,fname){const mm=String(fname).match(/(jan|feb|m
   if(!cand.length){res.msg=T(`「${sn}」找不到 ${d1} 日開始的停工事件，請先新增那次停工`,`No event starting on day ${d1} for "${sn}"`);return}
   cand.forEach(e=>{e.plan={src:fname,sheet:sn,at:_nowISO(),shut,lines};res.n++;res.years.push(+String(e.start).slice(0,4))});res.sheets.push(sn)});
  res.years=[...new Set(res.years)];return res};
-function planHTML(o){if(!o||!o.plan)return '';const P=o.plan,G={};P.lines.forEach(x=>{const k=x.sec||x.dept||'—';const g=G[k]||(G[k]={sec:k,ttl:0,work:0,shut:0,lines:[]});g.ttl+=x.ttl;g.work+=x.work;g.shut+=x.shut;if(x.shut)g.lines.push(x)});
+const PLANREG=[];function planHTML(o){if(!o||!o.plan)return '';const P=o.plan,G={};let _pi=PLANREG.indexOf(o);if(_pi<0){PLANREG.push(o);_pi=PLANREG.length-1}P.lines.forEach(x=>{const k=x.sec||x.dept||'—';const g=G[k]||(G[k]={sec:k,ttl:0,work:0,shut:0,lines:[]});g.ttl+=x.ttl;g.work+=x.work;g.shut+=x.shut;if(x.shut)g.lines.push(x)});
  return `<div class="bg-sky-50 rounded-lg p-2 mb-3"><p class="font-semibold text-sky-800 mb-1">📝 ${T('HR 停工名單','HR shutdown plan')}：${T('停工','stopped')} <b>${int(P.shut)}</b> ${T('人','ppl')}（${esc(P.src)}・${esc(P.sheet)}）</p><table class="w-full"><thead><tr>${th(T('部門／課','Section'))}${th(T('在職','Roster'),1)}${th(T('上班／留守','Working'),1)}${th(T('停工','Stopped'),1)}${th(T('停工的組別','Lines stopped'))}</tr></thead><tbody>`+
- Object.values(G).filter(g=>g.shut).sort((a,b)=>b.shut-a.shut).map(g=>`<tr class="border-b border-sky-100">${td(esc(g.sec))}${td(int(g.ttl),1)}${td(int(g.work),1,'text-emerald-600')}${td(int(g.shut),1,'text-rose-600 font-semibold')}${td(g.lines.map(x=>esc(x.line.split('/')[0].trim())+' '+int(x.shut)).join('、'))}</tr>`).join('')+`</tbody></table>`+
+ Object.values(G).filter(g=>g.shut).sort((a,b)=>b.shut-a.shut).map(g=>`<tr class="border-b border-sky-100">${td(esc(g.sec))}${td(int(g.ttl),1)}${td(int(g.work),1,'text-emerald-600')}${td(lnk(int(g.shut),`sdxSec(${_pi},'${esc(g.sec).replace(/'/g,"\\'")}')`),1,'text-rose-600 font-semibold')}${td(g.lines.map(x=>esc(x.line.split('/')[0].trim())+' '+int(x.shut)).join('、'))}</tr>`).join('')+`</tbody></table>`+
  /* 12/01：停工名單只有各組人數；誰停工要看當天打卡 → 每一天一個連結（停工日過了、考勤匯入後才有名單） */
  `<p class="mt-2 text-xs">👤 ${T('誰停工（依當天打卡、工時）：','Who stopped (by punch & hours):')} ${spanDates(o).map(d=>toDate(d).getDay()===0?'':(d<=dStr(new Date())?lnk(d.slice(5),`sdxDay('${d}')`):`<span class="text-slate-400" title="${T('還沒到','future')}">${d.slice(5)}</span>`)).filter(Boolean).join('・')}<br><span class="text-slate-500">${T('灰色＝還沒到；點了顯示「沒有打卡資料」＝考勤還沒匯入 PSJHR。','Grey = future; “no punch data” = attendance not imported yet.')}</span></p></div>`}
 window.sdxPlanHTML=planHTML;
+/* 12/01 Paul：按「GAS 停工 3」要出現名單 → 依停工名單的組別對到 PSJHR 員工的組別（L2、QC A、MECHANIC、CLEAN…），
+   每一天看打卡與工時判定：沒打卡＝停工、工時 < 4h＝半天、有上班＝留守。還沒到或考勤未匯入的日子只列名冊。 */
+let EMPDET=null;
+async function empdetLoad(){if(EMPDET)return EMPDET;const db=await pjOpen();const d=db?await pjGet(db,'db_v1'):null;EMPDET=((d&&d.empdet)||[]).filter(x=>x&&!x.leave_date);return EMPDET}
+const _gn=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function lineGroups(label,groups){const raw=String(label||'').split('/')[0].trim();const k=_gn(raw);if(!k)return[];
+  const al={ENVCLEANER:'CLEAN',CLEANER:'CLEAN',MECHANIC:'MECHANIC',MECH:'MECHANIC',SECURITY:'SECURITY',GUARD:'SECURITY'};
+  const m=raw.match(/^L\s*(\d+)/i);if(m)return groups.filter(g=>_gn(g)==='L'+m[1]);
+  const t=al[k]||k;let hit=groups.filter(g=>_gn(g)===t);if(hit.length)return hit;
+  hit=groups.filter(g=>{const G=_gn(g);return G.length>=3&&(G.indexOf(t)>=0||t.indexOf(G)>=0)});return hit}
+window.sdxSec=async function(pi,sec){const o=PLANREG[pi];if(!o||!o.plan)return;qs('#sdx-body').innerHTML='⏳';
+  const emps=await empdetLoad();const groups=[...new Set(emps.map(e=>e.group).filter(Boolean))];
+  const lines=o.plan.lines.filter(x=>(x.sec||x.dept||'—')===sec&&x.shut>0);
+  const want=new Set();const map=[];lines.forEach(x=>{const gs=lineGroups(x.line,groups);gs.forEach(g=>want.add(g));map.push(esc(x.line.split('/')[0].trim())+' → '+(gs.length?gs.map(esc).join('、'):'<span class="text-rose-600">'+T('對不到組別','no match')+'</span>'))});
+  const people=emps.filter(e=>want.has(e.group));const ids=new Set(people.map(e=>String(e.emp_no)));
+  const today=dStr(new Date());const ds=spanDates(o).filter(d=>toDate(d).getDay()!==0);const P={};people.forEach(e=>P[e.emp_no]={no:e.emp_no,name:e.name,group:e.group,pos:e.position||'',stop:0,half:0,work:0,hrs:0,dates:[]});
+  let got=0;for(const d of ds){if(d>today)continue;const r=await pjDay(d);if(!r)continue;got++;r.forEach(x=>{if(!ids.has(String(x.emp_no)))return;const p=P[x.emp_no];if(!p)return;const h=+x.hrs_actual||0;if(!has(x)){p.stop++;p.dates.push(d.slice(5))}else if(h>0&&h<4){p.half++;p.hrs+=h;p.dates.push(d.slice(5)+'½')}else{p.work++;p.hrs+=h}})}
+  const pl=Object.values(P).sort((a,b)=>(b.stop+b.half/2)-(a.stop+a.half/2)||String(a.no).localeCompare(String(b.no),undefined,{numeric:true}));
+  const planned=lines.reduce((a,x)=>a+x.shut,0),act=pl.filter(p=>p.stop||p.half).length;
+  let h=`<p class="mb-1">${T('停工名單','Plan')}：<b>${esc(sec)}</b> ${T('停工','stopped')} <b>${int(planned)}</b> ${T('人','ppl')}・${T('這些組在職','roster in these groups')} <b>${pl.length}</b>・${got?`${T('打卡判定實際停工','actually stopped by punch')} <b class="text-rose-700">${act}</b>（${got}/${ds.length} ${T('天有打卡資料','days with punch data')}）`:`<span class="text-amber-700">${T('還沒有打卡資料（還沒到或考勤未匯入），先列名冊','No punch data yet (future or not imported) — roster only')}</span>`}</p>
+  <p class="text-xs text-slate-500 mb-2">${T('組別對應','Group mapping')}：${map.join('；')}</p>
+  <table class="w-full"><thead><tr>${th(T('工號','No.'))}${th(T('姓名','Name'))}${th(T('組別','Group'))}${th(T('職務','Position'))}${got?th(T('停工天','Stopped'),1)+th(T('半天','Half'),1)+th(T('上班天','Worked'),1)+th(T('工時','Hours'),1)+th(T('哪幾天','Dates')):''}</tr></thead><tbody>`+
+  pl.map(p=>`<tr class="border-b border-slate-50">${td(`<a href="../psjhr/#emp/${encodeURIComponent(p.no)}" target="_blank" class="text-sky-700 underline decoration-dotted">${esc(p.no)}</a>`,0,'jmono')}${td(esc(p.name))}${td(esc(p.group))}${td(esc(p.pos))}${got?td(p.stop||'—',1,p.stop?'text-rose-600 font-semibold':'text-slate-300')+td(p.half||'—',1,'text-amber-700')+td(p.work||'—',1,'text-emerald-600')+td(p.hrs?p.hrs.toFixed(1):'—',1)+td(p.dates.join(' '),0,'jmono text-slate-500'):''}</tr>`).join('')+`</tbody></table>`;
+  if(!emps.length)h+=`<p class="text-rose-600 mt-2">${T('這台裝置還沒有 PSJHR 員工資料（empdet），請先開一次 PSJHR。','No PSJHR staff data on this device yet — open PSJHR once.')}</p>`;
+  show({title:`👥 ${esc(sec)}・${o.start}～${o.end||o.start}`,sub:T('依停工名單組別＋每天打卡工時判定','By plan groups + daily punch hours'),html:h,xl:[[T('工號','No.'),T('姓名','Name'),T('組別','Group'),T('職務','Position'),T('停工天','Stopped'),T('半天','Half'),T('上班天','Worked'),T('工時','Hours'),T('哪幾天','Dates')]].concat(pl.map(p=>[p.no,p.name,p.group,p.pos,p.stop,p.half,p.work,+p.hrs.toFixed(1),p.dates.join(' ')])),xn:`停工_${sec}_${o.start}`},true)};
+
 function origOf(e){return EVENTS.find(x=>String(x.seq)===String(e.seq)&&x.start===(e.sourceStart||e.start)&&(x.end||x.start)===(e.sourceEnd||e.end||e.start))||EVENTS.find(x=>x.start===(e.sourceStart||e.start)&&String(x.seq)===String(e.seq));}
 window.sdxEdit=function(i){const o=origOf(EVREG[i]);if(!o)return toast(T('找不到這筆','Record not found'),'error');sdxClose();openShutdownMaint();qs('#sm-record').value=shutdownKey(o);shutdownMaintLoad();};
 window.sdxDelete=async function(i){const o=origOf(EVREG[i]);if(!o)return toast(T('找不到這筆','Record not found'),'error');if(!confirm(T(`刪除這筆停工？\n${o.start}～${o.end}・${o.shutPPL} 人・${o.shutLine||'—'}/${o.ttlLine||'—'} 組・來源 ${o.sheet||o.src||''} #${o.seq}\n（雲端也會一起刪除）`,`Delete ${o.start}–${o.end} (${o.shutPPL} ppl)? Cloud copy is deleted too.`)))return;ensureShutdownMaint();SHUT_MAINT_KEY=shutdownKey(o);const c=window.confirm;window.confirm=()=>true;try{await shutdownMaintDelete()}finally{window.confirm=c}closeShutdownMaint();sdxClose();};
