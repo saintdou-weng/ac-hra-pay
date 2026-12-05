@@ -79,7 +79,6 @@ a.card::after{content:'↗';position:absolute;top:7px;right:9px;font-size:11px;c
 </header>
 
 <main>
-  <div id="unsent-home" style="display:none"></div>
 
   <div class="sect" data-i="s1">薪資核心 Payroll Core</div>
   <div class="grid">
@@ -112,6 +111,7 @@ a.card::after{content:'↗';position:absolute;top:7px;right:9px;font-size:11px;c
   </div>
 
   <!-- v3.9.25 平台智慧匯入：檔案丟一次，自動分到各模組（和 HRA Portal 一樣放在雲端同步上面） -->
+  <div id="unsent-home" style="display:none"></div>
   <div id="home-import" style="margin-top:22px"></div>
   <!-- v3.9.24 首頁雲端同步（移到下方） -->
   <div id="home-sync"></div>
@@ -196,8 +196,8 @@ window.addEventListener('load',function(){setTimeout(run,1500);setInterval(run,6
 <!-- VRT swipe-tabs：左右滑動（手指／滑鼠拖曳）切換分頁，只聽手勢、不改資料 -->
 <script src="https://saintdou-weng.github.io/ac-admin/shared/swipe-tabs.js" defer></script>
 <script src="../ac-hra-portal/shared/ui-fx.js?v=6" defer></script>
-<script src="shared/vrt-fiber-home.js?v=20261205.2" defer></script>
-<script src="shared/hrpay-visual-v1.js?v=20261205.2" defer></script>
+<script src="shared/vrt-fiber-home.js?v=20261205.3" defer></script>
+<script src="shared/hrpay-visual-v1.js?v=20261205.3" defer></script>
 <script src="../ac-hra-portal/shared/row-keynote.js?v=44" defer></script>
 </body>
 </html>
