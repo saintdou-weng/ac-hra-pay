@@ -1573,7 +1573,7 @@ async function confirmSendTg(){
   const b=qs('#tg-send');b.disabled=true;b.textContent=T('傳送中…','Sending…');
   const snapKey=qs('#tg-snap').value;
   const photo=(qs('#tg-with-chart')&&qs('#tg-with-chart').checked)?hrpChartDataUrl(r):'';
-  const ok=await sendTG(r.text,Object.assign({module:'employee',period:snapKey,periods:[String(snapKey).slice(0,7)]},photo?{photo:photo.replace(/^data:image\/\w+;base64,/,''),photoCaption:'👥 '+r.label+(r.dept?' · '+r.dept:'')}:{}));
+  const ok=await sendTG(r.text,Object.assign({module:'employee',period:snapKey,periods:[String(snapKey).slice(0,7)],reportScope:r.dept?'department':'factory'},photo?{photo:photo.replace(/^data:image\/\w+;base64,/,''),photoCaption:'👥 '+r.label+(r.dept?' · '+r.dept:'')}:{}));
   b.disabled=false;b.textContent=T('確認傳送','Send');
   if(ok){closeTgModal();scheduleAutoCloudSync('telegram');}
 }
