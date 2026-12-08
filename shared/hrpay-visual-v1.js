@@ -1,3 +1,5 @@
+/* 20261209: pause once on migration; retain all settings and subsequent manual changes. */
+(function(){try{const k='ac_hrpay_visual_v1',m=k+'_pause_20261209';if(!localStorage.getItem(m)){const p=JSON.parse(localStorage.getItem(k)||'{}')||{};p.on=false;localStorage.setItem(k,JSON.stringify(p));localStorage.setItem(m,'1')}}catch(_){}})();
 /* HRA Pay visual-only overlay */
 (function bootVisual(){
 'use strict';
