@@ -28,7 +28,16 @@
 <script src="shared/hrpay-tg-visual.js?v=20261118a"></script>
 <script src="shared/hrpay-import-hub.js?v=3.9.27"></script>
 <script src="../ac-hra-portal/shared/hra-unsent.js?v=6"></script>
-</head>
+<style>
+#nav-hint{min-width:0;max-width:100%;white-space:normal}
+#sel-dept+.vrt-mf{flex:1 1 150px;max-width:100%;min-width:120px}
+#sel-dept+.vrt-mf>summary{min-height:36px}
+#pane-dept .overflow-x-auto,#pane-time .overflow-x-auto,#pane-cmp .overflow-x-auto{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#pane-dept table,#pane-time table,#pane-cmp table{min-width:max-content}
+#pane-dept th:first-child,#pane-dept td:first-child,#pane-time th:first-child,#pane-time td:first-child,#pane-cmp th:first-child,#pane-cmp td:first-child{position:sticky;left:0;z-index:2;background:var(--card-bg,var(--surface,#fff));color:var(--text-color,#334155);white-space:nowrap;box-shadow:2px 0 3px #0002}
+#pane-dept td[colspan],#pane-time td[colspan],#pane-cmp td[colspan]{position:static;box-shadow:none}
+@media(max-width:640px){#nav-period{min-width:100px!important;flex:1;max-width:60%;padding:6px!important}#nav-hint{flex:1 1 100%}#sel-dept+.vrt-mf{flex:1 1 100%}#ct-ot,#ct-bonus,#ct-special,#ct-both,#ct-all,#cu-day,#cu-week,#cu-month,#cu-quarter,#cu-year{white-space:nowrap;padding:6px 9px!important;flex:none}}
+</style></head>
 <body class="text-slate-800">
 
 <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
@@ -116,7 +125,7 @@
         class="w-9 h-9 rounded-lg border border-slate-200 hover:bg-slate-50 hover:border-teal-400 transition flex items-center justify-center text-slate-500 shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg></button>
       <span id="nav-hint" class="text-[11px] ml-1"></span>
-      <select id="sel-dept" onchange="renderAll()"
+      <select id="sel-dept" multiple data-vrt-multi data-label="部門 Department" onchange="renderAll()"
         class="ml-auto text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-teal-200 min-w-[180px]">
         <option value="" data-en="All Departments">全廠 All Departments</option>
       </select>
@@ -754,10 +763,9 @@ async function smartImport(input){
 }
 
 // ━━━━━━━━━ 篩選與彙總 ━━━━━━━━━
-function typedRecs(){
-  const d=qs('#sel-dept')?qs('#sel-dept').value:'';
-  return RECS.filter(r=>typeMatch(r,TYPE)&&(!d||r.dept===d));
-}
+function otDepts(){return Array.from(qs('#sel-dept')?.selectedOptions||[]).map(o=>o.value).filter(Boolean)}
+function otDeptMatch(r,ds){return !ds.length||ds.includes(r.dept)}
+function typedRecs(){const ds=otDepts();return RECS.filter(r=>typeMatch(r,TYPE)&&otDeptMatch(r,ds));}
 function periods(){
   return [...new Set(typedRecs().map(r=>`${r.year}-${pad(r.month)}`))].sort();
 }
@@ -861,11 +869,11 @@ function renderAll(){
   renderReport();
 }
 function buildDeptSelect(){
-  const sel=qs('#sel-dept'), keep=sel.value;
-  const ds=[...new Set(RECS.filter(r=>typeMatch(r,TYPE)).map(r=>r.dept))].sort();
-  sel.innerHTML=`<option value="">${T('全廠 All Departments','All Departments')}</option>`
-    +ds.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
-  if(keep&&ds.includes(keep))sel.value=keep;
+  const sel=qs('#sel-dept'), keep=new Set(otDepts());
+  const ds=[...new Set(RECS.filter(r=>typeMatch(r,TYPE)).map(r=>r.dept).filter(Boolean))].sort();
+  const sig=JSON.stringify(ds);if(sel.dataset.otOptions===sig)return;sel.dataset.otOptions=sig;
+  sel.innerHTML='<option value="">'+T('全廠 All Departments','All Departments')+'</option>'+ds.map(d=>'<option value="'+esc(d)+'"'+(keep.has(d)?' selected':'')+'>'+esc(d)+'</option>').join('');
+  if(sel._vrtMfRepaint)sel._vrtMfRepaint();
 }
 function renderNav(){
   const mode=['day','week'].includes(UNIT)?'month':UNIT;
@@ -877,7 +885,7 @@ function renderNav(){
     return `<option value="${p}">${HRPayPeriods.label(p,mode)}</option>`;
   }).join('');
   if(ACTIVE)sel.value=HRPayPeriods.bounds(ACTIVE,mode).start.slice(0,7);
-  const i=ps.indexOf(ACTIVE);
+  const i=ps.indexOf(HRPayPeriods.bounds(ACTIVE,mode).start.slice(0,7));
   const hasOt=RECS.some(r=>r.type==='ot'), hasBn=RECS.some(r=>r.type==='bonus'), hasSp=RECS.some(r=>r.type==='special');
   qs('#nav-hint').innerHTML=`<span class="text-slate-400">${i+1} / ${ps.length}</span> `
     +(hasOt?`<span class="text-teal-600">✓ ${T('加班','OT')}</span>`:`<span class="text-slate-400">— ${T('無加班表','no OT')}</span>`)
@@ -927,7 +935,7 @@ function renderDash(){
   qs('#k-avg-s').textContent=T(`每人次 · ${uZh}`,`per person · ${uZh}`);
 
   qs('#scope-txt').textContent=
-    `${tZh} · ${qs('#sel-dept').value||T('全廠','All')} · ${unitSpanLabel()} · ${perCap?T('人均','per capita'):T('總額','total')} · ${uZh}`;
+    `${tZh} · ${otDepts().join('、')||T('全廠','All')} · ${unitSpanLabel()} · ${perCap?T('人均','per capita'):T('總額','total')} · ${uZh}`;
 
   // 趨勢：依單位彙總全部期間
   const series=timeSeries();
@@ -1071,9 +1079,9 @@ function renderCmp(){
   const box=qs('#cmp-body');
   const hasOt=RECS.some(r=>r.type==='ot'), hasBn=RECS.some(r=>r.type==='bonus'), hasSp=RECS.some(r=>r.type==='special');
   if(!hasOt&&!hasBn&&!hasSp){box.innerHTML='';return;}
-  const dept=qs('#sel-dept').value,yr={};
+  const dept=otDepts(),yr={};
   const unit=['day','week'].includes(UNIT)?'month':UNIT;
-  RECS.filter(r=>(!dept||r.dept===dept)&&HRPayPeriods.contains(r.year+'-'+pad(r.month)+'-01',ACTIVE,unit)).forEach(r=>{
+  RECS.filter(r=>otDeptMatch(r,dept)&&HRPayPeriods.contains(r.year+'-'+pad(r.month)+'-01',ACTIVE,unit)).forEach(r=>{
     const key=HRPayPeriods.key(r.year+'-'+pad(r.month)+'-01',unit);
     const y=yr[key]||(yr[key]={ot:{ppl:0,hour:0,exp:0},bonus:{ppl:0,exp:0},special:{ppl:0,hour:0,exp:0}});
     if(r.type==='ot'){y.ot.ppl+=N(r.ppl);y.ot.hour+=N(r.hour);y.ot.exp+=N(r.expense);}
@@ -1098,7 +1106,7 @@ function renderCmp(){
     <div class="bg-white border border-slate-100 rounded-xl p-4"><p class="text-[11px] text-slate-400">${T('Σ 全部變動人力成本','Σ All Variable Labour Cost')}</p><p class="text-2xl font-bold jmono text-violet-700 mt-1">$${fmt(grand)}</p></div>
   </div>
   <div class="bg-white border border-slate-100 shadow-sm rounded-xl overflow-hidden">
-    <div class="px-4 py-3 border-b border-slate-100 text-[11px] text-slate-500">${esc(unitSpanLabel())} · ${T(UNIT_ZH[UNIT],UNIT_EN[UNIT])} · ${MODE==='cap'?T('人均（各類按各自人次；全部按合計人次）','Per occurrence; combined uses all occurrences'):T('總額','Total')}<br>${T('Special OT 維持獨立，不併入一般 OT；只有「全部變動成本」視圖才把三類支出相加。','Special OT stays separate from normal OT; only All Variable Cost adds OT + Bonus + Special OT.')}${dept?`　<b>${esc(dept)}</b>`:''}</div>
+    <div class="px-4 py-3 border-b border-slate-100 text-[11px] text-slate-500">${esc(unitSpanLabel())} · ${T(UNIT_ZH[UNIT],UNIT_EN[UNIT])} · ${MODE==='cap'?T('人均（各類按各自人次；全部按合計人次）','Per occurrence; combined uses all occurrences'):T('總額','Total')}<br>${T('Special OT 維持獨立，不併入一般 OT；只有「全部變動成本」視圖才把三類支出相加。','Special OT stays separate from normal OT; only All Variable Cost adds OT + Bonus + Special OT.')}${dept.length?`　<b>${esc(dept.join('、'))}</b>`:''}</div>
     <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500"><tr>
       ${[T('期間','Period'),T('一般 OT','Normal OT'),T('獎金','Bonus'),T('Special 時數／人數','Special Hours / Staff'),T('Special 現金','Special Cash'),T('全部合計','All Total')].map((h,i)=>`<th class="px-3 py-2 ${i?'text-right':'text-left'} font-semibold whitespace-nowrap">${h}</th>`).join('')}
     </tr></thead><tbody>${rows}</tbody></table></div>
@@ -1198,8 +1206,8 @@ function buildTgText(type,period){return buildTgSummaryTable(type,period);}
 function buildTgSummaryTable(type,period){
   const r=_otBaseTable(type,period); if(r.err||!window.HRPayTGV)return r;
   try{
-    const V=HRPayTGV,dept=qs('#sel-dept')?qs('#sel-dept').value:'',[y,m]=period.split('-'),scope=/^\d{4}$/.test(period)?'year':/Q/.test(period)?'quarter':'month',anchor=scope==='year'?period+'-01':scope==='quarter'?y+'-'+pad((+m.slice(1)-1)*3+1):period,B=HRPayPeriods.bounds(anchor+(anchor.length===7?'-01':''),scope);
-    const inP=(rr,b)=>{const d=rr.year+'-'+pad(rr.month)+'-01';return d>=b.start&&d<b.end;},base=rr=>typeMatch(rr,type)&&(!dept||rr.dept===dept);
+    const V=HRPayTGV,dept=otDepts(),[y,m]=period.split('-'),scope=/^\d{4}$/.test(period)?'year':/Q/.test(period)?'quarter':'month',anchor=scope==='year'?period+'-01':scope==='quarter'?y+'-'+pad((+m.slice(1)-1)*3+1):period,B=HRPayPeriods.bounds(anchor+(anchor.length===7?'-01':''),scope);
+    const inP=(rr,b)=>{const d=rr.year+'-'+pad(rr.month)+'-01';return d>=b.start&&d<b.end;},base=rr=>typeMatch(rr,type)&&otDeptMatch(rr,dept);
     const recs=RECS.filter(rr=>base(rr)&&inP(rr,B)),pB=HRPayPeriods.bounds(HRPayPeriods.add(B.start,-1),scope),prev=RECS.filter(rr=>base(rr)&&inP(rr,pB)).reduce((a,rr)=>a+N(rr.expense),0);
     const yB={start:B.start.slice(0,4)+'-01-01',end:B.end},yR=RECS.filter(rr=>base(rr)&&inP(rr,yB)),ySum=yR.reduce((a,rr)=>a+N(rr.expense),0),yMon=new Set(yR.map(rr=>rr.year+'-'+pad(rr.month))).size;
     const tE=recs.reduce((a,rr)=>a+N(rr.expense),0),tH=recs.reduce((a,rr)=>a+(rr.type==='special'?specialEqHours(rr):N(rr.hour)),0),tP=type==='special'?recs.length:recs.reduce((a,rr)=>a+N(rr.ppl),0);
@@ -1228,8 +1236,8 @@ function buildTgSummaryTable(type,period){
   return r;
 }
 function _otBaseTable(type,period){
-  const dept=qs('#sel-dept')?qs('#sel-dept').value:'', [y,m]=period.split('-'),scope=/^\d{4}$/.test(period)?'year':/Q/.test(period)?'quarter':'month',anchor=scope==='year'?period+'-01':scope==='quarter'?y+'-'+pad((+m.slice(1)-1)*3+1):period,label=HRPayPeriods.label(anchor,scope);
-  const recs=RECS.filter(r=>typeMatch(r,type)&&HRPayPeriods.contains(r.year+'-'+pad(r.month)+'-01',anchor,scope)&&(!dept||r.dept===dept));
+  const dept=otDepts(), [y,m]=period.split('-'),scope=/^\d{4}$/.test(period)?'year':/Q/.test(period)?'quarter':'month',anchor=scope==='year'?period+'-01':scope==='quarter'?y+'-'+pad((+m.slice(1)-1)*3+1):period,label=HRPayPeriods.label(anchor,scope);
+  const recs=RECS.filter(r=>typeMatch(r,type)&&HRPayPeriods.contains(r.year+'-'+pad(r.month)+'-01',anchor,scope)&&otDeptMatch(r,dept));
   if(!recs.length)return{err:T('此期間無資料','No data for this period')};
   const row=(a,w)=>a.map((v,i)=>String(v).slice(0,w[i]).padEnd(w[i],' ')).join(' ');
   if(type==='special'){
@@ -1243,7 +1251,7 @@ function _otBaseTable(type,period){
       +'<b>來源分類 Source Group</b>\n<pre>'+esc(tb)+'</pre>';
     if(miss)t+='\n⚠️ '+T(`${miss} 人尚未填現金發放金額；可發摘要，但送核前需補齊。`,`${miss} staff missing cash amount; summary is allowed, approval requires amounts.`);
     const warn=recs.find(r=>r.sourceWarningZh);if(warn)t+='\n⚠️ '+esc(T(warn.sourceWarningZh,warn.sourceWarningEn||warn.sourceWarningZh));
-    if(dept)t+='\n🔎 '+T('已篩選部門','Filtered dept')+'：'+esc(dept);
+    if(dept.length)t+='\n🔎 '+T('已篩選部門','Filtered dept')+'：'+esc(dept.join('、'));
     return{text:t,amount:tE,headcount:tP,missingCash:miss,repairConflict:recs.some(r=>r.periodRepairConflict),items:recs.map(r=>({empId:r.empId||'',name:r.name||'',dept:r.dept||'',position:r.position||'',escortDays:N(r.escortDays),holidayDays:N(r.holidayDays),normalOtHours:N(r.normalOtHours),nightOtHours:N(r.nightOtHours),sundayDays:N(r.sundayDays),holidayHours:N(r.holidayHours),mealFee:N(r.mealFee),hours:specialEqHours(r),amount:N(r.expense),remark:'Special OT / separate cash payment'}))};
   }
   const dm={}; recs.forEach(r=>{const d=r.dept||'Other',v=dm[d]||(dm[d]={ppl:0,hour:0,exp:0});v.ppl+=N(r.ppl);v.hour+=N(r.hour);v.exp+=N(r.expense);});
@@ -1255,7 +1263,7 @@ function _otBaseTable(type,period){
   tb+='-'.repeat(36)+'\n'+trow(['TOTAL',int(tP),int(tH),fmt(tE)],W);
   const head=type==='ot'?'⏱ <b>加班支出 Overtime</b>':type==='bonus'?'🎁 <b>生產獎金 Production Bonus</b>':type==='all'?'📊 <b>全部變動成本 All Variable Cost</b>':'📊 <b>加班＋獎金 OT + Bonus</b>';
   let t=head+' · '+label+'\n👥 <b>'+int(tP)+'</b> 人 Staff · 🏭 '+list.length+' 部門 · ⏱ '+int(tH)+' h\n💵 <b>$'+fmt(tE)+'</b> · 人均 Avg $'+fmt(avg)+(tH?' · $/h '+fmt(tE/tH):'')+'\n\n<b>🏭 各部門 Department</b>\n<pre>'+esc(tb)+'</pre>';
-  if(dept)t+='\n🔎 '+T('已篩選部門','Filtered dept')+'：'+esc(dept);
+  if(dept.length)t+='\n🔎 '+T('已篩選部門','Filtered dept')+'：'+esc(dept.join('、'));
   return{text:t,amount:tE,headcount:tP};
 }
 
@@ -1530,5 +1538,6 @@ window.addEventListener('load',function(){
 <!-- 2026-11-26 Paul：OT 儀表板 5 張卡點了要有部門／走勢／明細，可點開（跟入離職同一個標準） -->
 <script src="shared/ot-kn.js?v=1" defer></script>
 <script src="shared/hrpay-special-ot-20261207.js?v=2"></script>
+<script src="../ac-ga-exp/shared/vrt-multi-filter.js?v=20261213.1"></script><script>VRTMulti.auto();</script>
 </body>
 </html>
