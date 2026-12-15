@@ -24,6 +24,9 @@
   ::-webkit-scrollbar{height:8px;width:8px}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
   @media print{.no-print{display:none!important}}
   @media (max-width:640px){header select{max-width:130px;font-size:12px}header button{font-size:11px;padding:6px 8px}table{font-size:11px}}
+#sel-dept+.vrt-mf,#sel-level+.vrt-mf,#sel-status+.vrt-mf{flex:0 1 160px;max-width:100%;min-width:120px}
+#sel-dept+.vrt-mf{margin-left:auto}
+@media(max-width:640px){#sel-dept+.vrt-mf,#sel-level+.vrt-mf,#sel-status+.vrt-mf{flex:1 1 100%;margin-left:0}}
 </style>
 <script src="shared/hrpay-i18n.js?v=3.9.26"></script>
 <script src="shared/hrpay-report.js?v=3.9.26"></script>
@@ -111,11 +114,11 @@
       <button onclick="stepPeriod(1)" class="w-9 h-9 rounded-lg border border-slate-200 hover:bg-slate-50 hover:border-amber-400 transition flex items-center justify-center text-slate-500 shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg></button>
       <span id="nav-hint" class="text-[11px] ml-1 text-slate-400"></span>
-      <select id="sel-dept" onchange="renderAll()" class="ml-auto text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-amber-200 min-w-[150px]">
+      <select id="sel-dept" multiple data-vrt-multi data-vrt-key="warn-dept" data-label="部門 Department" onchange="renderAll()" class="ml-auto text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-amber-200 min-w-[150px]">
         <option value="" data-en="All Departments">全部部門 All</option></select>
-      <select id="sel-level" onchange="renderAll()" class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-amber-200">
+      <select id="sel-level" multiple data-vrt-multi data-vrt-key="warn-level" data-label="等級 Level" onchange="renderAll()" class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-amber-200">
         <option value="" data-en="All levels">全部等級 All</option></select>
-      <select id="sel-status" onchange="renderAll()" class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-amber-200">
+      <select id="sel-status" multiple data-vrt-multi data-vrt-key="warn-status" data-label="狀態 Status" onchange="renderAll()" class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-amber-200">
         <option value="" data-en="All status">全部狀態 All</option>
         <option value="待審核" data-en="Awaiting review">待審查 Awaiting review</option>
         <option value="待核可" data-en="Awaiting approval">待核可 Awaiting approval</option>
@@ -570,16 +573,14 @@ async function smartImport(input){
 }
 
 // ━━━━ 篩選 ━━━━
+function wSel(id){const e=qs(id);return e?[...e.selectedOptions].map(o=>o.value).filter(Boolean):[]}
 function filtered(){
-  const d=qs('#sel-dept')?qs('#sel-dept').value:'';
-  const l=qs('#sel-level')?qs('#sel-level').value:'';
-  const s=qs('#sel-status')?qs('#sel-status').value:'';
+  const d=wSel('#sel-dept'),l=wSel('#sel-level'),s=wSel('#sel-status');
+  // 17.04 多選：同一欄選多個＝任一符合；沒選＝全部
   return RECS.filter(r=>{
-    if(d&&r.empDept!==d)return false;
-    if(l&&r.level!==l)return false;
-    if(s==='__active'){if(isExpired(r)||r.status!=='已核可')return false;}
-    else if(s==='__expired'){if(!isExpired(r))return false;}
-    else if(s&&r.status!==s)return false;
+    if(d.length&&!d.includes(r.empDept))return false;
+    if(l.length&&!l.includes(r.level))return false;
+    if(s.length&&!s.some(x=>x==='__active'?(!isExpired(r)&&r.status==='已核可'):x==='__expired'?isExpired(r):r.status===x))return false;
     return true;
   });
 }
@@ -646,11 +647,11 @@ function renderAll(){
 }
 function buildFilters(){
   const fill=(sel,vals,mapLabel)=>{
-    const keep=sel.value,first=sel.querySelector('option');
-    sel.innerHTML='';sel.appendChild(first);
+    const keep=new Set([...sel.selectedOptions].map(o=>o.value).filter(Boolean)),first=sel.querySelector('option');
+    sel.innerHTML='';first.selected=false;sel.appendChild(first);
     vals.forEach(v=>{const o=document.createElement('option');o.value=v;
-      o.textContent=mapLabel?mapLabel(v):v;sel.appendChild(o);});
-    if(keep&&[...sel.options].some(o=>o.value===keep))sel.value=keep;};
+      o.textContent=mapLabel?mapLabel(v):v;o.selected=keep.has(v);sel.appendChild(o);});
+    if(sel._vrtMfRepaint)sel._vrtMfRepaint();};
   fill(qs('#sel-dept'),[...new Set(RECS.map(r=>r.empDept).filter(Boolean))].sort());
   fill(qs('#sel-level'),LEVELS.map(l=>l.k).filter(k=>RECS.some(r=>r.level===k)),lvName);
 }
@@ -663,7 +664,7 @@ function renderNav(){
 }
 
 function renderDash(){
-  const rs=spanRecs(),_dv=qs('#sel-dept')?qs('#sel-dept').value:'',all=RECS.filter(r=>!_dv||r.empDept===_dv); // threshold ignores level/status filters
+  const rs=spanRecs(),_dv=wSel('#sel-dept'),all=RECS.filter(r=>!_dv.length||_dv.includes(r.empDept)); // threshold ignores level/status filters
   const pend=rs.filter(r=>isOpen(r)).length;
   const act=rs.filter(r=>r.status==='已核可'&&!isExpired(r)).length;
   const emps=new Set(rs.map(r=>r.empId));
@@ -688,8 +689,8 @@ function renderDash(){
   qs('#k-risk').textContent=int(risk);
   qs('#k-risk-s').textContent=T(`有效大過/最後 ≥ ${TERMINATE_AT}`,`Big/Final ≥ ${TERMINATE_AT}`);
 
-  const dv=qs('#sel-dept').value,lv=qs('#sel-level').value;
-  qs('#scope-txt').textContent=[spanLabel(),dv||T('全廠','All'),lv?lvName(lv):'',`${rs.length} ${T('筆','rec')}`].filter(Boolean).join(' · ');
+  const dv=wSel('#sel-dept'),lv=wSel('#sel-level');
+  qs('#scope-txt').textContent=[spanLabel(),dv.length?dv.join('、'):T('全廠','All'),lv.map(lvName).join('、'),`${rs.length} ${T('筆','rec')}`].filter(Boolean).join(' · ');
 
   // 趨勢：各等級堆疊
   const series=timeSeries();
@@ -1382,5 +1383,6 @@ window.addEventListener('load',function(){
 <script src="../ac-hra-portal/shared/ui-fx.js?v=20261207.0432" defer></script>
 <script src="shared/hrpay-visual-v1.js?v=20261207.0432" defer></script>
 <script src="../ac-hra-portal/shared/row-keynote.js?v=20261207.0432" defer></script>
+<script src="../ac-ga-exp/shared/vrt-multi-filter.js?v=20261213.1"></script><script>VRTMulti.auto();</script>
 </body>
 </html>
