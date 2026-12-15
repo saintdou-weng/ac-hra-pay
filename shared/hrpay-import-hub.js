@@ -405,7 +405,7 @@
         var prev = it.hash && log[it.hash];
         if (prev) { it.before = new Date(prev.at).toLocaleDateString(); if (!it.tool) it.tool = prev.tool; it.ask = !it.tool; }
         /* 2026-11-29 Paul：群組檔案其實已匯入過（內容一樣）→ 直接把群組收件匣那筆標成已處理，不再一直出現 */
-        if (prev && it.inboxId) { hideIds([it.inboxId]); inbox = inbox.filter(function (x) { return x.id !== it.inboxId; }); } if (prev && it.inboxId) inboxDone([it.inboxId], prev.tool || '', { period: '', text: 'already imported ' + (prev.name || '') });
+        // Historical hash logs are not proof of cloud persistence; do not acknowledge inbox here.
         it.pick = !it.unsupported && !it.before && !!it.tool;
       }
       items.push(it);
@@ -461,7 +461,8 @@
       try { r = await importTool(t, groups[t]); }
       catch (e) { closeOverlay(); r = { tool: t, files: groups[t], text: (e && e.message) || String(e), ok: false, sync: { state: 'error' } }; }
       done.push(r);
-      var okList = groups[t].filter(function (x) { return (r.okNames || []).indexOf(x.file.name) >= 0; });
+      // Module status is not per-record cloud readback. Leave inbox and success ledger untouched.
+      var okList = [];
       okList.forEach(function (x) { log[x.hash] = { tool: t, name: x.file.name, at: Date.now() }; x.before = new Date().toLocaleDateString(); x.pick = false; });
       await logWrite(log);
       var inboxIds = okList.filter(function (x) { return x.inboxId; }).map(function (x) { return x.inboxId; });
@@ -474,9 +475,9 @@
   }
   function syncLabel(s) {
     var st = s && s.state;
-    if (st === 'synced') return '☁ ' + L('已上傳雲端', 'uploaded to cloud', 'បានផ្ទុក');
-    if (st === 'checked' || st === 'nochange') return '☁ ' + L('雲端已是最新（沒有新變更）', 'cloud already up to date (no new changes)', 'ទាន់សម័យ');
-    if (st === 'empty') return '☁ ' + L('已上傳雲端', 'uploaded to cloud', 'បានផ្ទុក');
+    if (st === 'synced') return '☁ ' + L('模組回報同步完成，尚未逐筆確認', 'Module reports sync; records not verified', 'ម៉ូឌុលបានធ្វើសមកាលកម្ម មិនទាន់ផ្ទៀងផ្ទាត់');
+    if (st === 'checked' || st === 'nochange') return '☁ ' + L('未偵測到新變更，尚未逐筆確認', 'No new changes detected; records not verified', 'ទាន់សម័យ');
+    if (st === 'empty') return '⚠ ' + L('無同步資料，尚未確認', 'No sync data; unverified', 'មិនទាន់ផ្ទៀងផ្ទាត់');
     if (st === 'timeout') return '⚠ ' + L('上傳還在進行，稍後模組會自動續傳', 'upload still running — the module resumes it automatically', 'កំពុងបន្ត');
     return '⚠ ' + L('雲端待重試（模組會自動重試）', 'cloud retry pending (the module retries automatically)', 'រង់ចាំ') + (s && s.detail ? ' · ' + s.detail : '');
   }
@@ -514,10 +515,8 @@
   }
   async function refreshInbox() {
     try { var d = await gasGet('action=inboxList'), hid = hiddenIds(); inbox = Array.isArray(d.items) ? d.items.filter(function (x) { return !x.done && !hid[x.id]; }) : [];
-      /* 2026-11-29：這台匯入紀錄裡有同名檔（已經從別的地方匯入過）→ 自動標已處理 */
-      var lg = await logRead(), names = {}; Object.keys(lg).forEach(function (k) { var v = lg[k]; if (v && v.name) names[String(v.name).trim().toLowerCase()] = v; });
-      var auto = inbox.filter(function (x) { return names[String(x.name || '').trim().toLowerCase()]; });
-      if (auto.length) { hideIds(auto.map(function (x) { return x.id; })); inbox = inbox.filter(function (x) { return auto.indexOf(x) < 0; }); gasPost({ action: 'inboxDone', ids: auto.map(function (x) { return x.id; }), tool: 'auto', period: '', note: 'same file name already imported on this device' }).catch(function () {}); }
+      // File names are not transaction identities. Keep inbox entries until verified.
+
     }
     catch (_) { inbox = []; }
     updateBadges(); render();
