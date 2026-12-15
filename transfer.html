@@ -196,8 +196,8 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
       <option value="date">僅生效日</option>
     </select>
     <span class="w-px h-5 bg-slate-200"></span>
-    <select id="f-grp-od" onchange="renderGrp()" class="fsel"><option value="">全部原部門</option></select>
-    <select id="f-grp-st" onchange="renderGrp()" class="fsel">
+    <select id="f-grp-od" multiple data-vrt-multi data-vrt-key="tr-f-grp-od" data-label="原部門" onchange="renderGrp()" class="fsel"><option value="">全部原部門</option></select>
+    <select id="f-grp-st" multiple data-vrt-multi data-vrt-key="tr-f-grp-st" data-label="狀態" onchange="renderGrp()" class="fsel">
       <option value="">全部狀態</option><option value="approved">✅ 已核可</option>
       <option value="pending">⏳ 待核可</option><option value="rejected">❌ 已退件</option></select>
     <input id="f-grp-q" oninput="renderGrp()" placeholder="搜尋工號/姓名" class="fsel flex-1 min-w-[150px]">
@@ -220,8 +220,8 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
 <section id="pn-ind" class="pane space-y-4" style="display:none">
   <div id="nav-ind"></div>
   <div class="sect p-3 flex flex-wrap gap-2 items-center no-print">
-    <select id="f-ind-reason" onchange="renderInd()" class="fsel"><option value="">全部原因</option></select>
-    <select id="f-ind-dir" onchange="renderInd()" class="fsel">
+    <select id="f-ind-reason" multiple data-vrt-multi data-vrt-key="tr-f-ind-reason" data-label="原因" onchange="renderInd()" class="fsel"><option value="">全部原因</option></select>
+    <select id="f-ind-dir" multiple data-vrt-multi data-vrt-key="tr-f-ind-dir" data-label="調薪" onchange="renderInd()" class="fsel">
       <option value="">全部調薪</option><option value="up">↑ 加薪</option>
       <option value="down">↓ 減薪</option><option value="flat">＝ 不變</option></select>
     <input id="f-ind-q" oninput="renderInd()" placeholder="搜尋工號/姓名" class="fsel flex-1 min-w-[150px]">
@@ -304,11 +304,11 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
   <div class="sect p-3 flex flex-wrap gap-2 items-center no-print">
     <select id="f-rec-kind" onchange="renderRec()" class="fsel">
       <option value="">全部類型</option><option value="group">📦 團體調轉</option><option value="individual">👤 個人調職</option></select>
-    <select id="f-rec-st" onchange="renderRec()" class="fsel">
+    <select id="f-rec-st" multiple data-vrt-multi data-vrt-key="tr-f-rec-st" data-label="狀態" onchange="renderRec()" class="fsel">
       <option value="">全部狀態</option><option value="approved">✅ 已核可</option>
       <option value="pending">⏳ 待核可</option><option value="rejected">❌ 已退件</option></select>
-    <select id="f-rec-dept" onchange="renderRec()" class="fsel"><option value="">全部部門</option></select>
-    <select id="f-rec-reason" onchange="renderRec()" class="fsel"><option value="">全部原因</option></select>
+    <select id="f-rec-dept" multiple data-vrt-multi data-vrt-key="tr-f-rec-dept" data-label="部門" onchange="renderRec()" class="fsel"><option value="">全部部門</option></select>
+    <select id="f-rec-reason" multiple data-vrt-multi data-vrt-key="tr-f-rec-reason" data-label="原因" onchange="renderRec()" class="fsel"><option value="">全部原因</option></select>
     <input id="f-rec-q" oninput="renderRec()" placeholder="搜尋工號/姓名" class="fsel flex-1 min-w-[150px]">
     <button onclick="resetRecFilters()" class="btn border-slate-200 bg-white text-slate-500 hover:bg-slate-50">↺</button>
     <button onclick="openInd('')" class="btn border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100">➕ <span data-t="new_ind">個人調職</span></button>
@@ -1174,9 +1174,9 @@ function buildFilterOptions(){
   var D=Object.keys(depts).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true});});
   var R=Object.keys(reasons).sort(), P=Object.keys(pos).sort();
   function fill(id,list,allLabel){
-    var s=el(id); if(!s)return; var v=s.value;
-    s.innerHTML='<option value="">'+allLabel+'</option>'+list.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('');
-    s.value=v;
+    var s=el(id); if(!s)return; var keep=s.multiple?vals(id):[], v=s.value;
+    s.innerHTML='<option value="">'+allLabel+'</option>'+list.map(function(x){return '<option value="'+esc(x)+'"'+(keep.indexOf(x)>=0?' selected':'')+'>'+esc(x)+'</option>';}).join('');
+    if(s.multiple){ if(s._vrtMfRepaint)s._vrtMfRepaint(); } else s.value=v;
   }
   fill('f-grp-od',D,L('全部原部門','All from-dept','ផ្នែកដើមទាំងអស់'));
   fill('f-ind-reason',R,L('全部原因','All reasons','មូលហេតុទាំងអស់'));
@@ -1191,6 +1191,9 @@ function buildFilterOptions(){
   }
 }
 function val(id){var n=el(id);return n?String(n.value||'').trim():'';}
+/* 17.04 多選篩選：沒選＝全部，選多個＝任一符合 */
+function vals(id){var n=el(id);if(!n)return [];return Array.prototype.slice.call(n.selectedOptions||[]).map(function(o){return String(o.value).trim();}).filter(Boolean);}
+function inV(a,v){return !a.length||a.indexOf(String(v==null?'':v))>=0;}
 function kw(id){return val(id).toLowerCase();}
 function matchKw(r,q){ return !q || (String(r.empId)+' '+r.name).toLowerCase().indexOf(q)>=0; }
 function recsIn(navKey){ var st=NAV[navKey]; return RECS.filter(function(r){return pIn(r.effDate,st);}); }
@@ -1358,9 +1361,9 @@ function periodReportHTML(key){
 function setGroupRule(v){ GRULE=v; try{localStorage.setItem('tr_grule',v);}catch(e){}
   rebuild(); renderAll(); toast(L('分批規則已更新，批次重新計算','Batch rule updated','ក្បួនត្រូវបានធ្វើបច្ចុប្បន្នភាព'),'info'); }
 function renderGrp(){
-  var od=val('f-grp-od'), stf=val('f-grp-st'), q=kw('f-grp-q');
+  var od=vals('f-grp-od'), stf=vals('f-grp-st'), q=kw('f-grp-q');
   var D=recsIn('grp').filter(function(r){return r.kind==='group';})
-    .filter(function(r){return (!od||r.origDept===od)&&(!stf||r.status===stf)&&matchKw(r,q);});
+    .filter(function(r){return inV(od,r.origDept)&&inV(stf,r.status)&&matchKw(r,q);});
   var keys=[]; D.forEach(function(r){if(r._bk&&keys.indexOf(r._bk)<0)keys.push(r._bk);});
   keys.sort().reverse();
   setTxt('grp-count',keys.length+L(' 批 / ',' batches / ',' ក្រុម / ')+D.length+L(' 人',' ppl',' នាក់'));
@@ -1435,14 +1438,12 @@ function setMetric(m){
   renderInd();
 }
 function renderInd(){
-  var rs=val('f-ind-reason'), dir=val('f-ind-dir'), q=kw('f-ind-q');
+  var rs=vals('f-ind-reason'), dir=vals('f-ind-dir'), q=kw('f-ind-q');
   var D=recsIn('ind').filter(function(r){return r.kind==='individual';})
     .filter(function(r){
-      if(rs&&r.reason!==rs)return false;
+      if(!inV(rs,r.reason))return false;
       var d=recDiff(r);
-      if(dir==='up'&&d<=0)return false;
-      if(dir==='down'&&d>=0)return false;
-      if(dir==='flat'&&d!==0)return false;
+      if(dir.length&&!inV(dir,d>0?'up':d<0?'down':'flat'))return false;
       return matchKw(r,q);
     });
   setTxt('ind-count',D.length+L(' 筆',' records',' កំណត់ត្រា'));
@@ -1798,16 +1799,16 @@ function crossTable(f,scope){
 
 /* ═══════════ 分頁 6 · 記錄清單 ═══════════ */
 function resetRecFilters(){
-  ['f-rec-kind','f-rec-st','f-rec-dept','f-rec-reason','f-rec-q'].forEach(function(id){var n=el(id);if(n)n.value='';});
+  ['f-rec-kind','f-rec-st','f-rec-dept','f-rec-reason','f-rec-q'].forEach(function(id){var n=el(id);if(!n)return;if(n.multiple){Array.prototype.forEach.call(n.options,function(o){o.selected=false;});if(n._vrtMfRepaint)n._vrtMfRepaint();}else n.value='';});
   renderRec();
 }
 function renderRec(){
-  var k=val('f-rec-kind'), s=val('f-rec-st'), d=val('f-rec-dept'), rs=val('f-rec-reason'), q=kw('f-rec-q');
+  var k=val('f-rec-kind'), s=vals('f-rec-st'), d=vals('f-rec-dept'), rs=vals('f-rec-reason'), q=kw('f-rec-q');
   var D=recsIn('rec').filter(function(r){
     if(k&&r.kind!==k)return false;
-    if(s&&r.status!==s)return false;
-    if(d&&r.origDept!==d&&r.newDept!==d)return false;
-    if(rs&&r.reason!==rs)return false;
+    if(!inV(s,r.status))return false;
+    if(d.length&&d.indexOf(r.origDept)<0&&d.indexOf(r.newDept)<0)return false;
+    if(!inV(rs,r.reason))return false;
     return matchKw(r,q);
   }).sort(function(a,b){return b.effDate.localeCompare(a.effDate)||String(a.empId).localeCompare(String(b.empId));});
   setTxt('rec-count',D.length+L(' 筆',' records',' កំណត់ត្រា'));
@@ -2763,5 +2764,6 @@ window.addEventListener('load',function(){
 <script src="../ac-hra-portal/shared/ui-fx.js?v=20261207.0432" defer></script>
 <script src="shared/hrpay-visual-v1.js?v=20261207.0432" defer></script>
 <script src="../ac-hra-portal/shared/row-keynote.js?v=20261207.0432" defer></script>
+<script src="../ac-ga-exp/shared/vrt-multi-filter.js?v=20261213.1"></script><script>VRTMulti.auto();</script>
 </body>
 </html>

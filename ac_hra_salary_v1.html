@@ -97,7 +97,7 @@ table.edit td input,table.edit td select{width:100%;min-width:60px;border:1px so
   <label class="hint" data-i18n="asOf">計算基準日</label>
   <input type="date" class="control" id="asOfDate" onchange="renderAll()">
   <button class="btn small" onclick="setToday()" data-i18n="today">今天</button>
-  <select class="control" id="globalDept" onchange="renderAll()"><option value="" data-i18n="allDepartments">全部部門</option></select>
+  <select class="control" id="globalDept" multiple data-vrt-multi data-vrt-key="sal-dept" onchange="renderAll()"><option value="" data-i18n="allDepartments">全部部門</option></select>
   <span class="hint" id="dataHint"></span>
 </div>
 
@@ -465,11 +465,12 @@ function payFor(e,date,opts){
 }
 function statusBadge(st){const m={probation:['b-probation',tr('stProbation')],regular:['b-regular',tr('stRegular')],resigned:['b-resigned',tr('stResigned')],future:['b-resigned','—']};const x=m[st]||m.future;return `<span class="badge ${x[0]}">${x[1]}</span>`}
 function activeEmployees(date){return live(STATE.employees).filter(e=>{const s=empStatus(e,date);return s==='probation'||s==='regular'})}
-function deptFilterOk(e){const d=$('globalDept').value;return !d||String(e.dept||'')===d}
+function deptSel(){const s=$('globalDept');return s?[...s.selectedOptions].map(o=>o.value).filter(Boolean):[]}
+function deptFilterOk(e){const d=deptSel();return !d.length||d.includes(String(e.dept||''))} // 17.04 多選：沒選＝全部
 
 /* ── render ── */
 function renderAll(){if(!STATE)return;if(ACTIVE_TAB==='review'&&window.renderReview)setTimeout(renderReview,0);if(ACTIVE_TAB==='raise'&&window.renderRaise)setTimeout(renderRaise,0);fillDeptSelects();renderDashboard();renderEmployees();renderGrades();renderTitles();renderCompareOptions();renderSettings();$('dataHint').textContent=`${live(STATE.employees).length} emp · ${live(STATE.grades).length} grades · v${STATE.version||0}`}
-function fillDeptSelects(){const depts=[...new Set(live(STATE.employees).map(e=>String(e.dept||'').trim()).filter(Boolean))].sort();['globalDept','bDept'].forEach(id=>{const sel=$(id);const cur=sel.value;sel.innerHTML=`<option value="">${id==='globalDept'?tr('allDepartments'):'—'}</option>`+depts.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');sel.value=cur});$('deptList').innerHTML=depts.map(d=>`<option value="${esc(d)}">`).join('');$('titleList').innerHTML=live(STATE.titles).map(t=>`<option value="${esc(t.en)}">${esc(t.zh)}</option>`).join('')}
+function fillDeptSelects(){const depts=[...new Set(live(STATE.employees).map(e=>String(e.dept||'').trim()).filter(Boolean))].sort();['globalDept','bDept'].forEach(id=>{const sel=$(id);const multi=sel.multiple,keep=multi?deptSel():[],cur=sel.value;sel.innerHTML=`<option value="">${id==='globalDept'?tr('allDepartments'):'—'}</option>`+depts.map(d=>`<option value="${esc(d)}"${keep.includes(d)?' selected':''}>${esc(d)}</option>`).join('');if(multi){if(sel._vrtMfRepaint)sel._vrtMfRepaint()}else sel.value=cur});$('deptList').innerHTML=depts.map(d=>`<option value="${esc(d)}">`).join('');$('titleList').innerHTML=live(STATE.titles).map(t=>`<option value="${esc(t.en)}">${esc(t.zh)}</option>`).join('')}
 function renderDashboard(){
   const date=asOf();const emps=activeEmployees(date).filter(deptFilterOk);let prob=0,soon=0,total=0,unmatched=0,basicSum=0;const byDept={};const upcoming=[];
   emps.forEach(e=>{const p=payFor(e,date);if(p.status==='probation'){prob++;const c=p.confirmDate;if(c&&daysBetween(date,c)<=30&&daysBetween(date,c)>=0)soon++;if(c&&daysBetween(date,c)<=60&&daysBetween(date,c)>=0)upcoming.push({e,p})}
@@ -877,5 +878,6 @@ window.RVexport=()=>{if(!window.XLSX){toast('XLSX ✗');return}const y=RV.year,S
 <script src="shared/hrpay-visual-v1.js?v=20261207.0432" defer></script>
 <script src="../ac-hra-portal/shared/row-keynote.js?v=20261207.0432" defer></script>
 <script src="shared/hrpay-salary-snap.js?v=5"></script>
+<script src="../ac-ga-exp/shared/vrt-multi-filter.js?v=20261213.1"></script><script>VRTMulti.auto();</script>
 </body>
 </html>

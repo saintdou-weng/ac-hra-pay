@@ -784,7 +784,7 @@ body{font-family:'DM Sans',sans-serif;}
           <p class="text-[11px] text-slate-400 mt-0.5">只使用已實際匯入的 Payroll 月份；3/6/12 月不足時不補 0、不猜值。</p>
         </div>
         <select id="pt-comp" onchange="renderPayrollTrend()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white"></select>
-        <select id="pt-dept" onchange="renderPayrollTrend()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white min-w-[150px]"><option value="">全廠 All</option></select>
+        <select id="pt-dept" multiple data-vrt-multi data-vrt-key="pay-pt-dept" data-label="部門 Department" onchange="renderPayrollTrend()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white min-w-[150px]"><option value="">全廠 All</option></select>
         <select id="pt-range" onchange="renderPayrollTrend()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
           <option value="3">3 Months</option><option value="6" selected>6 Months</option><option value="12">12 Months</option><option value="all">All</option>
         </select>
@@ -2547,12 +2547,12 @@ function renderPayrollTrend(){
   const all=payrollHistory(), range=qs('#pt-range')?.value||'6';
   const hist=range==='all'?all:all.slice(-Math.max(1,+range||6));
   const comp=qs('#pt-comp')?.value||'basicPay', mode=qs('#pt-mode')?.value||'total';
-  const dsel=qs('#pt-dept'), keep=dsel?.value||'';
+  const dsel=qs('#pt-dept'), keep=new Set([...(dsel?.selectedOptions||[])].map(o=>o.value).filter(Boolean));
   const ds=[...new Set(hist.flatMap(x=>x.rows.map(r=>r.dept||'Other'))) ].sort();
-  if(dsel){dsel.innerHTML=`<option value="">${T('全廠','All')}</option>`+ds.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join(''); if(keep&&ds.includes(keep))dsel.value=keep;}
-  const dept=dsel?.value||'';
+  if(dsel){dsel.innerHTML=`<option value="">${T('全廠','All')}</option>`+ds.map(d=>`<option value="${esc(d)}"${keep.has(d)?' selected':''}>${esc(d)}</option>`).join(''); if(dsel._vrtMfRepaint)dsel._vrtMfRepaint();}
+  const dept=[...(dsel?.selectedOptions||[])].map(o=>o.value).filter(Boolean); // 17.04 多選：沒選＝全廠
   const points=hist.map(x=>{
-    const rows=dept?x.rows.filter(r=>(r.dept||'Other')===dept):x.rows;
+    const rows=dept.length?x.rows.filter(r=>dept.includes(r.dept||'Other')):x.rows;
     const amount=rows.reduce((a,r)=>a+trendRawValue(r,comp),0);
     const net=rows.reduce((a,r)=>a+Math.abs(N(r.totalSalary)),0);
     return {period:x.k,n:rows.length,amount,cap:rows.length?amount/rows.length:0,share:net?Math.abs(amount)/net*100:0};
@@ -3487,5 +3487,6 @@ window.addEventListener('load',function(){
 <script src="../ac-hra-portal/shared/row-keynote.js?v=20261207.0432" defer></script>
 <script src="shared/hrpay-period-cards.js?v=20261123b" defer></script>
 <script src="shared/hrpay-month-compare-20261207.js?v=1"></script>
+<script src="../ac-ga-exp/shared/vrt-multi-filter.js?v=20261213.1"></script><script>VRTMulti.auto();</script>
 </body>
 </html>
