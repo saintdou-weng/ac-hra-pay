@@ -405,7 +405,8 @@
         var prev = it.hash && log[it.hash];
         if (prev) { it.before = new Date(prev.at).toLocaleDateString(); if (!it.tool) it.tool = prev.tool; it.ask = !it.tool; }
         /* 2026-11-29 Paul：群組檔案其實已匯入過（內容一樣）→ 直接把群組收件匣那筆標成已處理，不再一直出現 */
-        // Historical hash logs are not proof of cloud persistence; do not acknowledge inbox here.
+        // Only ledger entries written after a cloud-confirmed import (cloud:true) may clear the group inbox; older entries are not proof.
+        if (prev && prev.cloud && it.inboxId) { hideIds([it.inboxId]); inbox = inbox.filter(function (x) { return x.id !== it.inboxId; }); inboxDone([it.inboxId], prev.tool || '', { period: '', text: 'already imported ' + (prev.name || '') }); }
         it.pick = !it.unsupported && !it.before && !!it.tool;
       }
       items.push(it);
@@ -461,9 +462,9 @@
       try { r = await importTool(t, groups[t]); }
       catch (e) { closeOverlay(); r = { tool: t, files: groups[t], text: (e && e.message) || String(e), ok: false, sync: { state: 'error' } }; }
       done.push(r);
-      // Module status is not per-record cloud readback. Leave inbox and success ledger untouched.
-      var okList = [];
-      okList.forEach(function (x) { log[x.hash] = { tool: t, name: x.file.name, at: Date.now() }; x.before = new Date().toLocaleDateString(); x.pick = false; });
+      // Write the success ledger and clear the inbox only when the module imported the file AND its cloud upload answered OK.
+      var okList = r.ok && cloudOK(r.sync) ? groups[t].filter(function (x) { return (r.okNames || []).indexOf(x.file.name) >= 0; }) : [];
+      okList.forEach(function (x) { log[x.hash] = { tool: t, name: x.file.name, at: Date.now(), cloud: true }; x.before = new Date().toLocaleDateString(); x.pick = false; });
       await logWrite(log);
       var inboxIds = okList.filter(function (x) { return x.inboxId; }).map(function (x) { return x.inboxId; });
       if (inboxIds.length && r.ok) inboxDone(inboxIds, t, r);
@@ -473,11 +474,14 @@
     done.forEach(showResult);
     if (g.HomeSync && g.HomeSync.refreshLang) try { g.HomeSync.refreshLang(); } catch (_) {}
   }
+  /* synced = upload answered OK after this import; checked = module compared with the cloud and found nothing new. Anything else is unconfirmed. */
+  function cloudOK(s) { var st = s && s.state; return st === 'synced' || st === 'checked'; }
   function syncLabel(s) {
     var st = s && s.state;
-    if (st === 'synced') return '☁ ' + L('模組回報同步完成，尚未逐筆確認', 'Module reports sync; records not verified', 'ម៉ូឌុលបានធ្វើសមកាលកម្ម មិនទាន់ផ្ទៀងផ្ទាត់');
-    if (st === 'checked' || st === 'nochange') return '☁ ' + L('未偵測到新變更，尚未逐筆確認', 'No new changes detected; records not verified', 'ទាន់សម័យ');
-    if (st === 'empty') return '⚠ ' + L('無同步資料，尚未確認', 'No sync data; unverified', 'មិនទាន់ផ្ទៀងផ្ទាត់');
+    if (st === 'synced') return '☁ ' + L('已上傳雲端（雲端回覆成功）', 'Uploaded — the cloud answered OK', 'បានផ្ទុកឡើង (ពពកឆ្លើយតបជោគជ័យ)');
+    if (st === 'checked') return '☁ ' + L('已和雲端比對，沒有新變更', 'Compared with the cloud — nothing new', 'បានផ្ទៀងផ្ទាត់ជាមួយពពក មិនមានការផ្លាស់ប្តូរ');
+    if (st === 'nochange') return '⚠ ' + L('沒看到上傳動作，尚未確認已存雲端，請開模組查看', 'No upload seen — not confirmed in the cloud; open the module to check', 'មិនទាន់បញ្ជាក់ថាបានរក្សាទុកក្នុងពពក');
+    if (st === 'empty') return '⚠ ' + L('沒有可上傳的資料，尚未確認', 'Nothing to upload — not confirmed', 'មិនទាន់បញ្ជាក់');
     if (st === 'timeout') return '⚠ ' + L('上傳還在進行，稍後模組會自動續傳', 'upload still running — the module resumes it automatically', 'កំពុងបន្ត');
     return '⚠ ' + L('雲端待重試（模組會自動重試）', 'cloud retry pending (the module retries automatically)', 'រង់ចាំ') + (s && s.detail ? ' · ' + s.detail : '');
   }
