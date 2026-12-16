@@ -12,7 +12,7 @@
   'use strict';
   if (g.HRPayHub) return;
   var doc = g.document;
-  var VERSION = '1.0', LOG_KEY = 'hub:log', LIB_SRC = 'shared/hrpay-files.min.js?v=1', XLSX_SRC = 'shared/xlsx.full.min.js';
+  var VERSION = '1.1', PAPER_SRC = 'shared/hrpay-paper-v1.js?v=20261216', LOG_KEY = 'hub:log', LIB_SRC = 'shared/hrpay-files.min.js?v=1', XLSX_SRC = 'shared/xlsx.full.min.js';
   var DEFAULT_GAS = 'https://script.google.com/macros/s/AKfycbwmmRduvOe5RdnR_iALwEIi_6lQaTq4SXH88jmoIjiHwTsTrW5qnlPTr8PSmOT7C2rdGg/exec';
   function gasUrl() { try { return (localStorage.getItem('hrpay_gas_url') || DEFAULT_GAS).trim(); } catch (_) { return DEFAULT_GAS; } }
 
@@ -28,6 +28,7 @@
     warning:  { ic: '⚠️', page: 'warning.html',     kind: 'hrpay', key: 'warning',  approval: true, zh: '警告 Warning',          en: 'Warning',            km: 'ការព្រមាន' },
     shutdown: { ic: '🛑', page: 'shutdown.html',    kind: 'hrpay', key: 'shutdown',                 zh: '停工 Shutdown',         en: 'Shutdown',           km: 'ការផ្អាកការងារ' }
   };
+  var PAPER_ORDER = ['paper_ot', 'paper_sign'];
   var ORDER = ['employee', 'payroll', 'meal', 'otbonus', 'seniority', 'nssf', 'transfer', 'warning', 'shutdown'];
 
   /* ── 判斷規則：name＝檔名、sheet＝分頁名、head＝前 15 列文字（小寫）。name +3、sheet +2、head +2。
@@ -51,7 +52,7 @@
     return 'tc';
   }
   function L(zh, en, km) { var l = lang(); return l === 'en' ? en : l === 'km' ? (km || en) : zh; }
-  function nm(t) { var m = MODS[t]; return m ? m.ic + ' ' + L(m.zh, m.en, m.km) : L('（不匯入）', '(skip)', '(រំលង)'); }
+  function nm(t) { if (/^paper_/.test(t) && g.HRPayPaper) return g.HRPayPaper.typeName(t); var m = MODS[t]; return m ? m.ic + ' ' + L(m.zh, m.en, m.km) : L('（不匯入）', '(skip)', '(រំលង)'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function extOf(n) { var m = String(n || '').toLowerCase().match(/\.([a-z0-9]+)$/); return m ? m[1] : ''; }
@@ -121,7 +122,8 @@
       return;
     }
     if (isExcel(ext)) { out.push({ file: file, via: via }); return; }
-    if (isPhoto(ext) || ext === 'pdf') { out.push({ file: file, via: via, unsupported: L('HRA-PAY 目前沒有模組收照片／PDF（請丟 Excel）；需要的話給我樣本再加', 'No HRA-PAY module reads photos/PDF yet (use the Excel file)') }); return; }
+    /* 2026-12-16: photos / PDF of paper forms → check copy in HRPayPaper (never written into payroll) */
+    if (isPhoto(ext) || ext === 'pdf') { out.push({ file: file, via: via, paper: true }); return; }
     out.push({ file: file, via: via, unsupported: L('不支援的檔案類型', 'Unsupported file type') + ' .' + ext });
   }
 
@@ -156,8 +158,10 @@
     if ((m = s.toLowerCase().match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s_\-.,]*(20\d{2})/))) return m[2] + '-' + ('0' + (MON.indexOf(m[1]) + 1)).slice(-2);
     return '';
   }
+  function paperLib() { return loadScript(PAPER_SRC, function () { return !!g.HRPayPaper; }); }
   async function classify(entry) {
     var ext = extOf(entry.file.name), wb = null, ctx;
+    if (entry.paper) { await paperLib(); entry.tool = g.HRPayPaper.guessType(entry.file.name); entry.auto = !!entry.tool; entry.ask = !entry.tool; entry.period = guessPeriod(entry.file.name, ''); return; }
     if (isExcel(ext)) { try { await xlsx(); wb = g.XLSX.read(await entry.file.arrayBuffer(), { type: 'array', cellDates: false, raw: true, sheetRows: 40 }); } catch (e) { entry.unsupported = L('Excel 讀不出來：', 'Excel could not be read: ') + e.message; return; } }
     ctx = readCtx(entry.file.name, wb);
     var c = score(ctx);
@@ -324,14 +328,17 @@
 
   function dropHtml() {
     return '<div class="hph-drop" data-drop><b>⇧ ' + esc(L('把檔案拖進來，或點這裡選檔', 'Drop files here, or tap to choose', 'ទម្លាក់ឯកសារ ឬចុចដើម្បីជ្រើស')) + '</b>' +
-      '<small>' + esc(L('Excel／CSV、Outlook .msg／.eml（自動取附件）、zip（自動解開）都可以一次丟。系統自己判斷是哪個模組，判不出來才問。同一個檔再丟＝0 新增。',
-        'Excel/CSV, Outlook .msg/.eml (attachments taken) and zip (unpacked) together. The module is detected automatically; you are asked only when unsure. The same file again = 0 new.',
+      '<small>' + esc(L('Excel／CSV、Outlook .msg／.eml（自動取附件）、zip（自動解開）都可以一次丟。加班單、簽收表的照片或 PDF 也可以（只做核對，不改薪資）。系統自己判斷是哪個模組，判不出來才問。同一個檔再丟＝0 新增。',
+        'Excel/CSV, Outlook .msg/.eml (attachments taken) and zip (unpacked) together. Photos or PDFs of OT forms and sign-off sheets too (check only; payroll is not changed). The module is detected automatically; you are asked only when unsure. The same file again = 0 new.',
         'Excel/CSV, .msg/.eml, zip ។ ប្រព័ន្ធកំណត់ម៉ូឌុលដោយស្វ័យប្រវត្តិ។')) + '</small>' +
-      '<input type="file" multiple hidden data-file accept=".xlsx,.xls,.xlsm,.xlsb,.csv,.msg,.eml,.zip,.pdf,image/*"></div>';
+      '<input type="file" multiple hidden data-file accept=".xlsx,.xls,.xlsm,.xlsb,.csv,.msg,.eml,.zip,.pdf,image/*"></div>' +
+      '<div class="hph-act" style="margin-top:8px"><button type="button" class="hph-sub" data-cam>📷 ' + esc(L('拍照：加班單／簽收表', 'Camera: OT form / sign-off sheet', 'ថតរូប៖ ពាក្យថែមម៉ោង / តារាងចុះហត្ថលេខា')) + '</button><input type="file" hidden data-cam-file accept="image/*" capture="environment"></div>';
   }
   function bindDrop(root) {
     var dz = root.querySelector('[data-drop]'), fi = root.querySelector('[data-file]');
     if (!dz || dz._hph) return; dz._hph = true;
+    var cb = root.querySelector('[data-cam]'), cf = root.querySelector('[data-cam-file]');
+    if (cb && cf) { cb.onclick = function () { cf.value = ''; cf.click(); }; cf.onchange = function () { var f = Array.prototype.slice.call(cf.files || []); if (f.length) api.addFiles(f); }; }
     dz.addEventListener('click', function () { fi.value = ''; fi.click(); });
     fi.addEventListener('change', function () { var f = Array.prototype.slice.call(fi.files || []); if (f.length) api.addFiles(f); });
     ['dragenter', 'dragover'].forEach(function (k) { dz.addEventListener(k, function (e) { e.preventDefault(); e.stopPropagation(); dz.classList.add('on'); }); });
@@ -349,11 +356,11 @@
       h += '<div class="hph-sec">' + esc(L('準備匯入', 'Ready to import', 'រៀបចំនាំចូល')) + ' · ' + items.length + '</div><div class="hph-list">' + items.map(function (it, i) {
         var tag = it.unsupported ? '<span class="hph-tag t-bad">' + esc(L('不匯入', 'skipped', 'រំលង')) + '</span>' : it.before ? '<span class="hph-tag t-old">' + esc(L('已匯入過 ', 'imported before ', 'បាននាំចូល ') + it.before) + '</span>' : it.ask ? '<span class="hph-tag t-ask">' + esc(L('請選模組', 'choose module', 'ជ្រើស')) + '</span>' : it.auto ? '<span class="hph-tag t-auto">' + esc(L('自動判斷', 'auto', 'ស្វ័យប្រវត្តិ')) + '</span>' : '';
         var sel = it.unsupported ? '<small style="color:#991b1b">' + esc(it.unsupported) + '</small>' :
-          '<select data-tool="' + i + '"><option value="">' + esc(L('— 選擇模組 —', '— choose module —', '— ជ្រើស —')) + '</option>' + ORDER.map(function (t) { return '<option value="' + t + '"' + (it.tool === t ? ' selected' : '') + '>' + esc(nm(t)) + '</option>'; }).join('') + '</select>';
+          '<select data-tool="' + i + '"><option value="">' + esc(L('— 選擇模組 —', '— choose module —', '— ជ្រើស —')) + '</option>' + (it.paper ? PAPER_ORDER : ORDER).map(function (t) { return '<option value="' + t + '"' + (it.tool === t ? ' selected' : '') + '>' + esc(nm(t)) + '</option>'; }).join('') + '</select>';
         return '<label class="hph-row"><input type="checkbox" data-pick="' + i + '"' + (it.pick ? ' checked' : '') + (it.unsupported ? ' disabled' : '') + '><span class="fn"><b>' + esc(it.file.name) + tag + '</b><small>' + esc((it.via ? it.via + ' · ' : '') + kb(it.file.size) + (it.period ? ' · ' + it.period : '')) + '</small></span>' + sel + '</label>';
       }).join('') + '</div><div class="hph-act"><button class="hph-go" data-act="go"' + (busy ? ' disabled' : '') + '>⇧ ' + esc(L('開始匯入勾選的檔案', 'Import the ticked files', 'នាំចូល')) + '</button><button class="hph-sub" data-act="clear">' + esc(L('清空清單', 'Clear list', 'សម្អាត')) + '</button></div>';
     }
-    h += '<div data-results></div>';
+    h += '<div data-paper-panel></div><div data-results></div>';
     return h;
   }
   function render() {
@@ -362,8 +369,27 @@
       var keep = host.querySelector('[data-results]'), saved = keep ? keep.innerHTML : '';
       host.innerHTML = bodyHtml();
       host.querySelector('[data-results]').innerHTML = saved;
-      bindDrop(host); bindList(host);
+      bindDrop(host); bindList(host); paperPanel(host);
     });
+  }
+  var paperPulled = false;
+  function paperPanel(host) {
+    var slot = host.querySelector('[data-paper-panel]'); if (!slot) return;
+    paperLib().then(function () {
+      if (!paperLib._on) { paperLib._on = true; g.HRPayPaper.onChange(function () { [modal && modal.querySelector('[data-paper-panel]'), embedRoot && embedRoot.querySelector('[data-paper-panel]')].forEach(function (s) { if (s) g.HRPayPaper.mountPanel(s); }); }); }
+      if (!paperPulled) { paperPulled = true; g.HRPayPaper.pull(); }
+      return g.HRPayPaper.mountPanel(slot);
+    }).catch(function () {});
+  }
+  async function reviewPaper(x) {
+    results('<div class="hph-res"><span class="m">⏳ ' + esc(nm(x.tool)) + '</span> ' + esc(x.file.name) + ' — ' + esc(L('請在跳出的視窗逐列核對後按儲存', 'check each row in the window, then save', 'សូមពិនិត្យ រួចរក្សាទុក')) + '</div>', true);
+    try {
+      await paperLib();
+      var st = await g.HRPayPaper.review(x.file, x.tool, { hash: x.hash, period: x.period });
+      var n = st.added + st.updated + st.same;
+      if (n) { x.before = new Date().toLocaleDateString(); x.pick = false; }
+      results('<div class="hph-res"><span class="m ' + (n ? 'ok' : 'bad') + '">' + (n ? '✓ ' : '— ') + esc(nm(x.tool)) + '</span> ' + esc(x.file.name) + '<br>' + esc(n ? L('新增 ' + st.added + '、更新 ' + st.updated + '、相同 ' + st.same + ' 列（只存核對用，未改薪資）。', 'Added ' + st.added + ', updated ' + st.updated + ', unchanged ' + st.same + ' (check copy only; payroll unchanged).', 'បន្ថែម ' + st.added) : L('沒有儲存任何列。', 'Nothing saved.', 'មិនបានរក្សាទុក។')) + ' ' + esc(g.HRPayPaper.syncLabel()) + '</div>', true);
+    } catch (e) { results('<div class="hph-res bad">⚠ ' + esc(x.file.name) + '：' + esc((e && e.message) || e) + '</div>', true); }
   }
   function bindList(host) {
     host.querySelectorAll('[data-pick]').forEach(function (c) { c.onchange = function () { items[+c.dataset.pick].pick = c.checked; }; });
@@ -403,6 +429,7 @@
         if (items.some(function (x) { return x.hash && x.hash === it.hash; })) continue;   // 同一批重複
         await classify(it);
         var prev = it.hash && log[it.hash];
+        if (it.paper && g.HRPayPaper && await g.HRPayPaper.has(it.hash)) prev = { at: Date.now(), tool: it.tool, paper: true };
         if (prev) { it.before = new Date(prev.at).toLocaleDateString(); if (!it.tool) it.tool = prev.tool; it.ask = !it.tool; }
         /* 2026-11-29 Paul：群組檔案其實已匯入過（內容一樣）→ 直接把群組收件匣那筆標成已處理，不再一直出現 */
         // Only ledger entries written after a cloud-confirmed import (cloud:true) may clear the group inbox; older entries are not proof.
@@ -453,6 +480,8 @@
     if (missing.length) { results('<div class="hph-res bad">' + esc(L('有檔案還沒選模組：', 'Choose a module for: ', 'ជ្រើសម៉ូឌុល: ') + missing.map(function (x) { return x.file.name; }).join('、')) + '</div>'); return; }
     if (!picked.length) { results('<div class="hph-res">' + esc(L('沒有勾選要匯入的檔案（已匯入過的預設不勾，要重匯請打勾）', 'Nothing ticked (files imported before are unticked; tick to re-import)', 'មិនបានជ្រើស')) + '</div>'); return; }
     busy = true; render(); results('');
+    var paper = picked.filter(function (x) { return x.paper; }); picked = picked.filter(function (x) { return !x.paper; });
+    for (var p = 0; p < paper.length; p++) await reviewPaper(paper[p]);
     var groups = {}; picked.forEach(function (x) { (groups[x.tool] = groups[x.tool] || []).push(x); });
     var order = ORDER.filter(function (t) { return groups[t]; }), log = await logRead(), done = [];
     for (var i = 0; i < order.length; i++) {
