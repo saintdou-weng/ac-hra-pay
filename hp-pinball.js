@@ -24,10 +24,10 @@ function impact(x,y,points){fxHits++;burst=clock;trigger=clock+1.6;for(let i=0;i
 function text(){q('#sound').textContent=sound?'♫ ON':'♫ OFF';q('#sound').setAttribute('aria-pressed',String(sound));q('#title').textContent=T('3D 彈珠遊戲','3D Pinball','3D បាល់ប៉ុង');table.replaceChildren(...themes.map((t,i)=>{let o=document.createElement('option');o.value=i;o.textContent=t.n[document.documentElement.lang.startsWith('en')?1:document.documentElement.lang.startsWith('km')?2:0];return o}));table.value=id;q('#reset').textContent=T('重玩','Restart','ចាប់ផ្តើម');q('#pause').textContent=paused?T('繼續','Resume','បន្ត'):T('暫停','Pause','ផ្អាក');q('#left').textContent=T('◀ 左撥桿','◀ Left','◀ ឆ្វេង');q('#right').textContent=T('右撥桿 ▶','Right ▶','ស្តាំ ▶');q('#launch').textContent=T('發球 ↑','Launch ↑','បាញ់ ↑');q('.note').textContent=T('按住左右撥桿 · 點發球 · 電腦 A / D 或方向鍵 · 無限彈珠','Hold left/right flippers · Launch · A/D or arrows · Unlimited balls','ចុចឆ្វេង/ស្តាំ • បាញ់ • បាល់គ្មានកំណត់');hud();overlay()}
 function hud(){q('#score').innerHTML=T('分數','Score','ពិន្ទុ')+'<b>'+score.toLocaleString()+'</b>';q('#best').innerHTML=T('最高分','Best','ល្អបំផុត')+'<b>'+Number(high[id]||0).toLocaleString()+'</b>';q('#ball').innerHTML=T('第幾球','Ball','បាល់')+'<b>'+balls+'</b>'}
 function overlay(){msg.hidden=running&&!paused;if(!running||paused){msg.querySelector('b').textContent=paused?T('已暫停','Paused','ផ្អាក'):theme.n[document.documentElement.lang.startsWith('en')?1:document.documentElement.lang.startsWith('km')?2:0];msg.querySelector('small').textContent=T('虛擬彈珠台 · 無限續玩','Arcade table · Unlimited plays','លេងគ្មានកំណត់');msg.querySelector('button').textContent=paused?T('繼續','Resume','បន្ត'):T('開始','Play','លេង')}}
-const W=400,H=590,cy=570;function xy(x,y,z=0){let p=.76+y*.00042;return[200+(x-200)*p,60+y*.88-z*.77]}
+const W=400,H=590,cy=570;function xy(x,y,z=0){let p=.62+y*.00062;return[200+(x-200)*p,60+y*.85-z*.82]}
 function line(a,b,c,w){let A=xy(...a),B=xy(...b);ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke()}
 function path(points,c){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...xy(...p)):ctx.moveTo(...xy(...p)));ctx.closePath();ctx.fillStyle=c;ctx.fill()}
-function ring(x,y,r,c,raised=0){let p=xy(x,y,raised),s=.76+y*.00042;ctx.beginPath();ctx.ellipse(p[0],p[1],r*s,r*.72,0,0,7);ctx.fillStyle=c;ctx.fill()}
+function ring(x,y,r,c,raised=0){let p=xy(x,y,raised),s=.62+y*.00062;ctx.beginPath();ctx.ellipse(p[0],p[1],r*s,r*.72,0,0,7);ctx.fillStyle=c;ctx.fill()}
 const walls=[[17,95,17,475],[17,475,112,547],[383,95,383,560],[17,95,62,38],[62,38,326,38],[326,38,383,95],[343,143,343,510],[112,547,144,569],[288,547,262,569],[343,510,288,547],[43,374,91,453],[91,453,58,471],[316,374,268,453],[268,453,300,471]];
 function flipper(i){let x=i===0?116:266,y=522,a=ang[i];return[x,y,x+Math.cos(a)*62,y+Math.sin(a)*62]}
 function add(points){score+=points;if(score>Number(high[id]||0)){high[id]=score;prefs.high=high;save()}hud()}
@@ -64,16 +64,30 @@ function drawScenery(){
 }
 function drawFX(){for(const s of sparks){let p=xy(s.x,s.y,12);ctx.globalAlpha=1-s.age/.65;ctx.fillStyle=s.age<.15?'#fff':theme.lit;ctx.beginPath();ctx.arc(p[0],p[1],2.7*(1-s.age/.65)+.7,0,7);ctx.fill()}for(const s of pops){let p=xy(s.x,s.y,15+s.age*34);ctx.globalAlpha=1-s.age/1.1;ctx.fillStyle='#fff8c1';ctx.strokeStyle='#172536';ctx.lineWidth=3;ctx.textAlign='center';ctx.font='bold 17px system-ui';let label=typeof s.points==='number'?'+'+s.points:s.points;ctx.strokeText(label,p[0],p[1]);ctx.fillText(label,p[0],p[1])}ctx.globalAlpha=1}
 function draw(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(rect.width&&rect.height){let w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);const g=ctx.createLinearGradient(0,0,400,590);g.addColorStop(0,'#141a27');g.addColorStop(1,'#05090d');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- path([[0,25],[400,25],[400,590],[0,590]],'#36414b');path([[10,34],[390,34],[390,580],[10,580]],theme.bg);path([[17,38],[383,38],[383,568],[17,568]],theme.bg);
+ // Real-height cabinet side faces and angled apron: camera projection is shared with the ball and rails.
+ path([[0,25,-6],[400,25,-6],[400,590,-6],[0,590,-6]],'#060c13');
+ path([[0,25,0],[0,590,0],[0,590,-25],[0,25,-25]],'#526372');
+ path([[400,25,0],[400,590,0],[400,590,-25],[400,25,-25]],'#263544');
+ path([[0,590,0],[400,590,0],[400,590,-25],[0,590,-25]],'#1c2934');
+ path([[0,25,0],[400,25,0],[400,590,0],[0,590,0]],'#536879');
+ path([[10,34,0],[390,34,0],[390,580,0],[10,580,0]],theme.bg);
+ path([[17,38],[383,38],[383,568],[17,568]],theme.bg);
+ const sheen=ctx.createLinearGradient(0,80,360,560);sheen.addColorStop(0,'#ffffff15');sheen.addColorStop(.5,'#00000000');sheen.addColorStop(1,'#00000052');ctx.fillStyle=sheen;ctx.fillRect(40,95,320,442);
+ // Distinct floor artwork, drawn under the 3D objects.
+ if(id===0){for(let i=0;i<46;i++){let x=30+(i*127)%310,y=70+(i*181)%420;ring(x,y,1.2+(i%3)*.45,i%4===0?'#d5f7ff':'#718ac2')}}
+ if(id===1){for(let i=0;i<4;i++){let y=100+i*80;path([[24,y+40],[100,y],[160,y+35],[210,y-15],[310,y+28],[340,y+56]],'#64ab8b25');line([42,y+45],[330,y+60],'#c3d98630',3)}}
+ if(id===2){for(let i=0;i<11;i++){let x=45+i*27,y=390+(i%3)*20;line([x,y,0],[x+8,y-40,0],'#ed9e6e40',4);line([x+5,y-15,0],[x-9,y-30,0],'#ed9e6e40',3)}}
+ if(id===3){for(let i=0;i<8;i++)for(let j=0;j<3;j++)if((i+j)%2===0)path([[43+i*36,466+j*12],[79+i*36,466+j*12],[79+i*36,478+j*12],[43+i*36,478+j*12]],'#f9f3ff26')}
+ 
  // Layered perspective rail, luminous routed lanes, and four individually laid-out boards.
  for(let i=0;i<14;i++){let y=66+i*35;line([33,y,0],[331,y,0],theme.rail+'32',.8)}
  for(let i=0;i<7;i++){let x=53+i*45;line([x,38,0],[x,550,0],theme.rail+'22',.8)}
  const glow=ctx.createRadialGradient(200,300,6,200,300,210);glow.addColorStop(0,theme.lit+'33');glow.addColorStop(1,theme.bg+'00');ctx.fillStyle=glow;ctx.fillRect(35,80,330,460);
  for(let i=0;i<3;i++){ctx.beginPath();let p=xy(190,255+i*31);ctx.ellipse(p[0],p[1],80+i*22,60+i*8,.1,0,7);ctx.strokeStyle=theme.lit+'25';ctx.lineWidth=2;ctx.stroke()}
  drawScenery();
- for(let w of walls){line([w[0],w[1],0],[w[2],w[3],0],'#030913',13);line([w[0],w[1],6],[w[2],w[3],6],theme.rail,8);line([w[0],w[1],9],[w[2],w[3],9],'#d1e5ee',2)}
+ for(let w of walls){line([w[0]+2,w[1]+4,0],[w[2]+2,w[3]+4,0],'#030913',17);for(let z=0;z<13;z+=3)line([w[0],w[1],z],[w[2],w[3],z],z>6?theme.rail:'#29384b',9);line([w[0],w[1],13],[w[2],w[3],13],'#d1e5ee',2.5)}
  for(const [x,y] of [[43,374],[316,374]])path([[x,y,3],[x+(x<200?46:-46),453,3],[x+(x<200?15:-15),471,3]],theme.accent+'91');
- theme.b.forEach(([x,y,r],i)=>{let flash=clock-(hitFlash.get(i)||-8)<.16;ring(x,y,r+5,'#081018',0);ring(x,y,r+2,theme.rail,6);ring(x,y,r,flash?'#fff4c3':theme.accent,12);ring(x,y,r*.68,theme.bg,14);ring(x,y,r*.39,flash?'#fff':theme.lit,17);const p=xy(x,y,18);ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#0c2536';ctx.fillText('★',p[0],p[1]+3)});
+ theme.b.forEach(([x,y,r],i)=>{let flash=clock-(hitFlash.get(i)||-8)<.16;ring(x+3,y+7,r+7,'#02060cbb',0);for(let z=0;z<12;z+=2)ring(x,y,r+2,z<4?'#101b28':theme.rail,z);ring(x,y,r,flash?'#fff4c3':theme.accent,12);ring(x,y,r*.82,'#e5f6f3',13);ring(x,y,r*.68,theme.bg,15);ring(x,y,r*.39,flash?'#fff':theme.lit,17);const p=xy(x,y,18);ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#0c2536';ctx.fillText('★',p[0],p[1]+3)});
  theme.pins.forEach(([x,y],i)=>{ring(x,y,10,'#061725',0);ring(x,y,7,clock-(hitFlash.get(i+20)||-8)<.16?'#fff':theme.lit,7)});
  for(let i=0;i<2;i++){const [x,y,x2,y2]=flipper(i);line([x,y,0],[x2,y2,0],'#03070d',16);line([x,y,6],[x2,y2,6],hold[i]?theme.lit:theme.accent,13);line([x,y,8],[x2,y2,8],'#ece4d6',5);ring(x,y,9,'#465463',8)}
  const pp=xy(362,535,4);ctx.fillStyle=theme.accent;ctx.fillRect(pp[0]-7,pp[1],14,23);
