@@ -1,0 +1,39 @@
+{
+  "id": "/ac-hra-pay/app/",
+  "name": "AC HRA-PAY 人資薪資",
+  "short_name": "HRA-PAY",
+  "description": "人資薪資：薪資、伙食費、預支、加班獎金",
+  "lang": "zh-Hant",
+  "start_url": "/ac-hra-pay/index.html",
+  "scope": "/ac-hra-pay/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fdf8e4",
+  "theme_color": "#fdf8e4",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
