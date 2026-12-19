@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html data-vrt-group-fold lang="zh-Hant">
+<html data-vrt-local-menu-order data-vrt-group-fold lang="zh-Hant">
 <head>
+<script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-local-menu-order-v1.js?v=20261219.1"></script>
 <script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1"></script><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -101,13 +102,13 @@
 
 <!-- ═══════════ TABS ═══════════ -->
 <div class="bg-white border-b border-slate-200 sticky top-[57px] z-30 no-print">
-  <div class="max-w-screen-2xl mx-auto px-4 flex gap-1 overflow-x-auto">
-    <button id="tab-dash"   onclick="goTab('dash')"   class="tab-active text-sm px-4 py-3 whitespace-nowrap transition" data-en="📊 Dashboard">📊 儀表板</button>
-    <button id="tab-daily"  onclick="goTab('daily')"  class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="📅 Time Detail">📅 時間明細</button>
-    <button id="tab-dept"   onclick="goTab('dept')"   class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="🏭 By Department">🏭 部門分析</button>
-    <button id="tab-roster" onclick="goTab('roster')" class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="👥 Roster">👥 員工名單</button>
-    <button id="tab-recon"  onclick="goTab('recon')"  class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="🔍 Reconcile">🔍 考勤核對（原始批次）</button>
-    <button id="tab-report" onclick="goTab('report')" class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="📋 Period Report">📋 期間報表</button>
+  <div class="max-w-screen-2xl mx-auto px-4 flex gap-1 overflow-x-auto" data-vrt-menu-order="meal_fee-tabs">
+    <button id="tab-dash"   onclick="goTab('dash')"   class="tab-active text-sm px-4 py-3 whitespace-nowrap transition" data-en="📊 Dashboard" data-vrt-menu-key="dash">📊 儀表板</button>
+    <button id="tab-daily"  onclick="goTab('daily')"  class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="📅 Time Detail" data-vrt-menu-key="daily">📅 時間明細</button>
+    <button id="tab-dept"   onclick="goTab('dept')"   class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="🏭 By Department" data-vrt-menu-key="dept">🏭 部門分析</button>
+    <button id="tab-roster" onclick="goTab('roster')" class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="👥 Roster" data-vrt-menu-key="roster">👥 員工名單</button>
+    <button id="tab-recon"  onclick="goTab('recon')"  class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="🔍 Reconcile" data-vrt-menu-key="recon">🔍 考勤核對（原始批次）</button>
+    <button id="tab-report" onclick="goTab('report')" class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="📋 Period Report" data-vrt-menu-key="report">📋 期間報表</button>
   </div>
 </div>
 

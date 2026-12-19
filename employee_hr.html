@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html data-vrt-group-fold lang="zh-Hant">
+<html data-vrt-local-menu-order data-vrt-group-fold lang="zh-Hant">
 <head>
+<script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-local-menu-order-v1.js?v=20261219.1"></script>
 <script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1"></script><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
 <script src="shared/hrpay-kv.js?v=3.9.26"></script>
 <script src="shared/hrpay-reporting.js?v=3.9.28b"></script>
@@ -87,13 +88,13 @@
 </div>
 
 <div class="bg-white border-b border-slate-200 sticky top-[57px] z-30 no-print">
-  <div class="max-w-screen-2xl mx-auto px-4 flex gap-1 overflow-x-auto">
-    <button id="tab-dash"    onclick="goTab('dash')"    class="tab-active text-sm px-4 py-3 whitespace-nowrap transition" data-en="📊 Dashboard">📊 儀表板</button>
-    <button id="tab-profile" onclick="goTab('profile')" class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="🧬 Workforce Profile">🧬 人力結構</button>
-    <button id="tab-dept"    onclick="goTab('dept')"    class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="🏭 By Department">🏭 部門分析</button>
-    <button id="tab-roster"  onclick="goTab('roster')"  class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="👤 Employee List">👤 員工名單</button>
-    <button id="tab-diff"    onclick="goTab('diff')"    class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="🔄 Snapshot Compare">🔄 快照比對</button>
-    <button id="tab-trend"   onclick="goTab('trend')"   class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="📅 Day / week / month / year">📅 日週月年報表</button>
+  <div class="max-w-screen-2xl mx-auto px-4 flex gap-1 overflow-x-auto" data-vrt-menu-order="employee_hr-tabs">
+    <button id="tab-dash"    onclick="goTab('dash')"    class="tab-active text-sm px-4 py-3 whitespace-nowrap transition" data-en="📊 Dashboard" data-vrt-menu-key="dash">📊 儀表板</button>
+    <button id="tab-profile" onclick="goTab('profile')" class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="🧬 Workforce Profile" data-vrt-menu-key="profile">🧬 人力結構</button>
+    <button id="tab-dept"    onclick="goTab('dept')"    class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="🏭 By Department" data-vrt-menu-key="dept">🏭 部門分析</button>
+    <button id="tab-roster"  onclick="goTab('roster')"  class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="👤 Employee List" data-vrt-menu-key="roster">👤 員工名單</button>
+    <button id="tab-diff"    onclick="goTab('diff')"    class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="🔄 Snapshot Compare" data-vrt-menu-key="diff">🔄 快照比對</button>
+    <button id="tab-trend"   onclick="goTab('trend')"   class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="📅 Day / week / month / year" data-vrt-menu-key="trend">📅 日週月年報表</button>
   </div>
 </div>
 

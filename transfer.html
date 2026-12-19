@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html data-vrt-group-fold lang="zh-TW">
+<html data-vrt-local-menu-order data-vrt-group-fold lang="zh-TW">
 <head>
+<script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-local-menu-order-v1.js?v=20261219.1"></script>
 <script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1"></script><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -138,14 +139,14 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
 
 <!-- ══════════ TABS ══════════ -->
 <div class="bg-white border-b border-slate-200 sticky top-[57px] z-40 tab-bar">
-  <div class="max-w-screen-2xl mx-auto px-3 sm:px-4 flex gap-1 text-[13.5px] whitespace-nowrap">
-    <button id="tb-ov"   onclick="setTab('ov')"   class="px-3 py-2.5 tab-active"   data-t="tab_ov">📊 總覽</button>
-    <button id="tb-grp"  onclick="setTab('grp')"  class="px-3 py-2.5 tab-inactive" data-t="tab_grp">📦 團體調轉</button>
-    <button id="tb-ind"  onclick="setTab('ind')"  class="px-3 py-2.5 tab-inactive" data-t="tab_ind">👤 個人調職</button>
-    <button id="tb-emp"  onclick="setTab('emp')"  class="px-3 py-2.5 tab-inactive" data-t="tab_emp">👥 員工分析</button>
-    <button id="tb-dim"  onclick="setTab('dim')"  class="px-3 py-2.5 tab-inactive" data-t="tab_dim">🏭 維度分析</button>
-    <button id="tb-rec"  onclick="setTab('rec')"  class="px-3 py-2.5 tab-inactive" data-t="tab_rec">📋 記錄清單</button>
-    <button id="tb-appr" onclick="setTab('appr')" class="px-3 py-2.5 tab-inactive"><span data-t="tab_appr">✅ 核可</span><span id="bdg-appr" class="ml-1 px-1.5 rounded-full bg-amber-100 text-amber-700 text-[11px] font-bold" style="display:none">0</span></button>
+  <div class="max-w-screen-2xl mx-auto px-3 sm:px-4 flex gap-1 text-[13.5px] whitespace-nowrap" data-vrt-menu-order="transfer-tabs">
+    <button id="tb-ov"   onclick="setTab('ov')"   class="px-3 py-2.5 tab-active"   data-t="tab_ov" data-vrt-menu-key="ov">📊 總覽</button>
+    <button id="tb-grp"  onclick="setTab('grp')"  class="px-3 py-2.5 tab-inactive" data-t="tab_grp" data-vrt-menu-key="grp">📦 團體調轉</button>
+    <button id="tb-ind"  onclick="setTab('ind')"  class="px-3 py-2.5 tab-inactive" data-t="tab_ind" data-vrt-menu-key="ind">👤 個人調職</button>
+    <button id="tb-emp"  onclick="setTab('emp')"  class="px-3 py-2.5 tab-inactive" data-t="tab_emp" data-vrt-menu-key="emp">👥 員工分析</button>
+    <button id="tb-dim"  onclick="setTab('dim')"  class="px-3 py-2.5 tab-inactive" data-t="tab_dim" data-vrt-menu-key="dim">🏭 維度分析</button>
+    <button id="tb-rec"  onclick="setTab('rec')"  class="px-3 py-2.5 tab-inactive" data-t="tab_rec" data-vrt-menu-key="rec">📋 記錄清單</button>
+    <button id="tb-appr" onclick="setTab('appr')" class="px-3 py-2.5 tab-inactive" data-vrt-menu-key="appr"><span data-t="tab_appr">✅ 核可</span><span id="bdg-appr" class="ml-1 px-1.5 rounded-full bg-amber-100 text-amber-700 text-[11px] font-bold" style="display:none">0</span></button>
   </div>
 </div>
 

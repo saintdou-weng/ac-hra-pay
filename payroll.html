@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html data-vrt-group-fold lang="zh-TW">
+<html data-vrt-local-menu-order data-vrt-group-fold lang="zh-TW">
 <head>
+<script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-local-menu-order-v1.js?v=20261219.1"></script>
 <script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1"></script><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -224,23 +225,23 @@ body{font-family:'DM Sans',sans-serif;}
 
 <!-- ═══════════ TABS ═══════════ -->
 <div class="tab-bar bg-white border-b border-slate-200 sticky top-14 z-40 no-print">
-  <div class="max-w-screen-2xl mx-auto px-4 flex gap-0">
-    <button id="tab-dashboard" onclick="goTab('dashboard')" class="tab-active text-sm px-5 py-3 transition">
+  <div class="max-w-screen-2xl mx-auto px-4 flex gap-0" data-vrt-menu-order="payroll-tabs">
+    <button id="tab-dashboard" onclick="goTab('dashboard')" class="tab-active text-sm px-5 py-3 transition" data-vrt-menu-key="dashboard">
       <span class="zh">📊 儀表板</span><span class="en hidden">📊 Dashboard</span>
     </button>
-    <button id="tab-cost" onclick="goTab('cost')" class="tab-inactive text-sm px-5 py-3 transition">
+    <button id="tab-cost" onclick="goTab('cost')" class="tab-inactive text-sm px-5 py-3 transition" data-vrt-menu-key="cost">
       <span class="zh">💰 成本分析</span><span class="en hidden">💰 Cost Analytics</span>
     </button>
-    <button id="tab-audit" onclick="goTab('audit')" class="tab-inactive text-sm px-5 py-3 transition">
+    <button id="tab-audit" onclick="goTab('audit')" class="tab-inactive text-sm px-5 py-3 transition" data-vrt-menu-key="audit">
       <span class="zh">🔍 異常稽核</span><span class="en hidden">🔍 Anomaly Audit</span>
     </button>
-    <button id="tab-history" onclick="goTab('history')" class="tab-inactive text-sm px-5 py-3 transition">
+    <button id="tab-history" onclick="goTab('history')" class="tab-inactive text-sm px-5 py-3 transition" data-vrt-menu-key="history">
       <span class="zh">🗄 歷史資料</span><span class="en hidden">🗄 History</span>
     </button>
-    <button id="tab-compare" onclick="goTab('compare')" class="tab-inactive text-sm px-5 py-3 transition">
+    <button id="tab-compare" onclick="goTab('compare')" class="tab-inactive text-sm px-5 py-3 transition" data-vrt-menu-key="compare">
       <span class="zh">📈 年度對比</span><span class="en hidden">📈 YoY Compare</span>
     </button>
-    <button id="tab-breakdown" onclick="goTab('breakdown')" class="tab-inactive text-sm px-5 py-3 transition">
+    <button id="tab-breakdown" onclick="goTab('breakdown')" class="tab-inactive text-sm px-5 py-3 transition" data-vrt-menu-key="breakdown">
       <span class="zh">🧾 分項對比</span><span class="en hidden">🧾 Breakdown</span>
     </button>
   </div>

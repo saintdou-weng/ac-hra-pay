@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html data-vrt-group-fold lang="zh-TW">
+<html data-vrt-local-menu-order data-vrt-group-fold lang="zh-TW">
 <head>
+<script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-local-menu-order-v1.js?v=20261219.1"></script>
 <script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1"></script><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
@@ -82,16 +83,16 @@ table.edit td input,table.edit td select{width:100%;min-width:60px;border:1px so
   </div>
 </header>
 
-<nav class="tab-wrap"><div class="tabs">
-  <button class="tab on" data-tab="dashboard" data-i18n="tabDashboard">總覽</button>
-  <button class="tab" data-tab="employees" data-i18n="tabEmployees">員工薪資</button>
-  <button class="tab" data-tab="grades" data-i18n="tabGrades">級距表</button>
-  <button class="tab" data-tab="titles" data-i18n="tabTitles">職稱對照</button>
-  <button class="tab" data-tab="batch" data-i18n="tabBatch">批次調整</button>
-  <button class="tab" data-tab="compare" data-i18n="tabCompare">年度比較</button>
-  <button class="tab" data-tab="review" data-i18n="tabReview">年度考核</button>
-  <button class="tab" data-tab="raise" data-i18n="tabRaise">年度調薪</button>
-  <button class="tab" data-tab="settings" data-i18n="tabSettings">匯入／設定</button>
+<nav class="tab-wrap"><div class="tabs" data-vrt-menu-order="ac_hra_salary_v1-tabs">
+  <button class="tab on" data-tab="dashboard" data-i18n="tabDashboard" data-vrt-menu-key="dashboard">總覽</button>
+  <button class="tab" data-tab="employees" data-i18n="tabEmployees" data-vrt-menu-key="employees">員工薪資</button>
+  <button class="tab" data-tab="grades" data-i18n="tabGrades" data-vrt-menu-key="grades">級距表</button>
+  <button class="tab" data-tab="titles" data-i18n="tabTitles" data-vrt-menu-key="titles">職稱對照</button>
+  <button class="tab" data-tab="batch" data-i18n="tabBatch" data-vrt-menu-key="batch">批次調整</button>
+  <button class="tab" data-tab="compare" data-i18n="tabCompare" data-vrt-menu-key="compare">年度比較</button>
+  <button class="tab" data-tab="review" data-i18n="tabReview" data-vrt-menu-key="review">年度考核</button>
+  <button class="tab" data-tab="raise" data-i18n="tabRaise" data-vrt-menu-key="raise">年度調薪</button>
+  <button class="tab" data-tab="settings" data-i18n="tabSettings" data-vrt-menu-key="settings" data-vrt-menu-fixed>匯入／設定</button>
 </div></nav>
 
 <div class="period-bar">
