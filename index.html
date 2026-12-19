@@ -196,7 +196,7 @@ if(window.HRPayHub)HRPayHub.mountEmbed(document.getElementById('home-import'));
 (function(){function run(){try{var l=(localStorage.getItem('hrpay_lang')||localStorage.getItem('ac_hra_lang')||'zh');HRAUnsent.homePanel('unsent-home',{platform:'hrpay',lang:l==='en'?'en':l==='km'?'km':'zh'});}catch(e){}}
 window.addEventListener('load',function(){setTimeout(run,1500);setInterval(run,600000);});})();</script>
 <!-- VRT swipe-tabs：左右滑動（手指／滑鼠拖曳）切換分頁，只聽手勢、不改資料 -->
-<script src="https://saintdou-weng.github.io/ac-admin/shared/swipe-tabs.js?v=20261207.0432" defer></script>
+<script src="https://saintdou-weng.github.io/ac-admin/shared/swipe-tabs.js?v=20261219.1" defer></script>
 <script src="../ac-hra-portal/shared/ui-fx.js?v=20261209.4" defer></script>
 <script src="shared/vrt-fiber-home.js?v=20261206.23" defer></script>
 <script src="shared/hrpay-visual-v1.js?v=20261209.4" defer></script>
@@ -333,7 +333,7 @@ function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=
 })();
 </script>
 <script src="https://saintdou-weng.github.io/ac-admin/shared/vrt-section-fold-v1.js?v=20261212.3" defer></script>
-<script src="https://saintdou-weng.github.io/ac-admin/app/vrt-app-install.js?v=20261219.3" defer></script>
+<script src="https://saintdou-weng.github.io/ac-admin/app/vrt-app-install.js?v=20261219.4" defer></script>
 <script src="./hp-pinball.js?v=20261219.5" defer></script>
 </body>
 </html>
