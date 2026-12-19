@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-fiber-home="pay">
+<html data-hra-home-orders lang="zh-Hant" data-fiber-home="pay">
 <head><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -83,33 +83,33 @@ a.card::after{content:'↗';position:absolute;top:7px;right:9px;font-size:11px;c
   
 
   <div class="sect" data-i="s1">薪資核心 Payroll Core</div>
-  <div class="grid">
-    <a class="card" href="./payroll.html"><div class="ic">💵</div><div class="ci"><h3 data-i="m1">薪資 Payroll</h3><p data-i="m1d">預支＋月結雙檔匯入、交叉稽核、Projection 輸出</p></div></a>
-    <a class="card" href="./advance_pay.html"><div class="ic">💰</div><div class="ci"><h3 data-i="m2">預支 Advance</h3><p data-i="m2d">首期發放清冊（整合於 Payroll Stage 1）</p></div></a>
-    <a class="card" href="./meal_fee.html"><div class="ic">🍱</div><div class="ci"><h3 data-i="m3">餐費 Meal Fee</h3><p data-i="m3d">上／下半月雙批發放、匯率換算、異常偵測</p></div></a>
-    <a class="card" href="./ot_bonus.html"><div class="ic">⏱</div><div class="ci"><h3 data-i="m4">OT / Bonus / Special OT</h3><p data-i="m4d">一般加班、獎金與另行現金 Special OT 分開管理</p></div></a>
+  <div class="grid" data-hra-home-grid="hra-pay-1">
+    <a class="card" href="./payroll.html" data-hra-home-card="payroll.html"><div class="ic">💵</div><div class="ci"><h3 data-i="m1">薪資 Payroll</h3><p data-i="m1d">預支＋月結雙檔匯入、交叉稽核、Projection 輸出</p></div></a>
+    <a class="card" href="./advance_pay.html" data-hra-home-card="advance_pay.html"><div class="ic">💰</div><div class="ci"><h3 data-i="m2">預支 Advance</h3><p data-i="m2d">首期發放清冊（整合於 Payroll Stage 1）</p></div></a>
+    <a class="card" href="./meal_fee.html" data-hra-home-card="meal_fee.html"><div class="ic">🍱</div><div class="ci"><h3 data-i="m3">餐費 Meal Fee</h3><p data-i="m3d">上／下半月雙批發放、匯率換算、異常偵測</p></div></a>
+    <a class="card" href="./ot_bonus.html" data-hra-home-card="ot_bonus.html"><div class="ic">⏱</div><div class="ci"><h3 data-i="m4">OT / Bonus / Special OT</h3><p data-i="m4d">一般加班、獎金與另行現金 Special OT 分開管理</p></div></a>
   </div>
 
-  <div class="grid" style="margin-top:14px">
-    <a class="card" href="./seniority.html"><div class="ic">🌿</div><div class="ci"><h3 data-i="m10">Seniority</h3><p data-i="m10d">半年年資、各組人均／天數、核可</p></div></a>
-    <a class="card" href="./nssf.html"><div class="ic">🛡</div><div class="ci"><h3 data-i="m11">NSSF</h3><p data-i="m11d">E-Form、各組美元成本、核可與 PDF</p></div></a>
+  <div class="grid" data-hra-home-grid="hra-pay-2" style="margin-top:14px">
+    <a class="card" href="./seniority.html" data-hra-home-card="seniority.html"><div class="ic">🌿</div><div class="ci"><h3 data-i="m10">Seniority</h3><p data-i="m10d">半年年資、各組人均／天數、核可</p></div></a>
+    <a class="card" href="./nssf.html" data-hra-home-card="nssf.html"><div class="ic">🛡</div><div class="ci"><h3 data-i="m11">NSSF</h3><p data-i="m11d">E-Form、各組美元成本、核可與 PDF</p></div></a>
     <!-- 2026-10-27 薪資架構／職等 從 HRA Portal 搬來（只搬位置，資料仍是同一份：雲端 tool salary、同網域本機資料） -->
-    <a class="card" href="./ac_hra_salary_v1.html"><div class="ic">📐</div><div class="ci"><h3 data-i="m12">薪資架構／職等 Salary Structure</h3><p data-i="m12d">職等與職稱對照、試用 +$2、年度調薪</p></div></a>
+    <a class="card" href="./ac_hra_salary_v1.html" data-hra-home-card="ac_hra_salary_v1.html"><div class="ic">📐</div><div class="ci"><h3 data-i="m12">薪資架構／職等 Salary Structure</h3><p data-i="m12d">職等與職稱對照、試用 +$2、年度調薪</p></div></a>
     <!-- 2026-11-24 年度考核／年度調薪：在薪資架構頁的兩個分頁（不含外籍、船務／會計部） -->
     <a class="card" href="./ac_hra_salary_v1.html#review"><div class="ic">🏅</div><div class="ci"><h3 data-i="m13">年度考核／調薪 Annual Review</h3><p data-i="m13d">A／B／C 考核、底薪調整＋考核調薪、部門小計（不含外籍、船務／會計部）</p></div></a>
   </div>
 
   <div class="sect" data-i="s2">人事管理 HR Management</div>
-  <div class="grid">
-    <a class="card" href="./employee_hr.html"><div class="ic">👥</div><div class="ci"><h3 data-i="m5">員工 HR</h3><p data-i="m5d">員工主檔、工號／姓名／部門對照</p></div></a>
-    <a class="card" href="./transfer.html"><div class="ic">🔄</div><div class="ci"><h3 data-i="m6">職位異動 Transfer</h3><p data-i="m6d">調職／調薪申請與核可流程（Telegram 通知）</p></div></a>
-    <a class="card" href="./warning.html"><div class="ic">⚠️</div><div class="ci"><h3 data-i="m7">警告 Warning</h3><p data-i="m7d">警告信登錄、失效追蹤、核可／退件</p></div></a>
-    <a class="card" href="./shutdown.html"><div class="ic">🛑</div><div class="ci"><h3 data-i="m8">停工 Shutdown</h3><p data-i="m8d">停工事件登錄與年度統計</p></div></a>
+  <div class="grid" data-hra-home-grid="hra-pay-3">
+    <a class="card" href="./employee_hr.html" data-hra-home-card="employee_hr.html"><div class="ic">👥</div><div class="ci"><h3 data-i="m5">員工 HR</h3><p data-i="m5d">員工主檔、工號／姓名／部門對照</p></div></a>
+    <a class="card" href="./transfer.html" data-hra-home-card="transfer.html"><div class="ic">🔄</div><div class="ci"><h3 data-i="m6">職位異動 Transfer</h3><p data-i="m6d">調職／調薪申請與核可流程（Telegram 通知）</p></div></a>
+    <a class="card" href="./warning.html" data-hra-home-card="warning.html"><div class="ic">⚠️</div><div class="ci"><h3 data-i="m7">警告 Warning</h3><p data-i="m7d">警告信登錄、失效追蹤、核可／退件</p></div></a>
+    <a class="card" href="./shutdown.html" data-hra-home-card="shutdown.html"><div class="ic">🛑</div><div class="ci"><h3 data-i="m8">停工 Shutdown</h3><p data-i="m8d">停工事件登錄與年度統計</p></div></a>
   </div>
 
   <div class="sect" data-i="s3">總覽 Overview</div>
   <div class="grid">
-    <a class="card" href="./summary_center.html"><div class="ic">📊</div><div class="ci"><h3 data-i="m9">總覽 Summary Center</h3><p data-i="m9d">跨模組 Projection 交叉核對與異常清單</p></div></a>
+    <a class="card" href="./summary_center.html" data-hra-home-card="summary_center.html"><div class="ic">📊</div><div class="ci"><h3 data-i="m9">總覽 Summary Center</h3><p data-i="m9d">跨模組 Projection 交叉核對與異常清單</p></div></a>
   </div>
 
   <!-- v3.9.25 平台智慧匯入：檔案丟一次，自動分到各模組（和 HRA Portal 一樣放在雲端同步上面） -->
@@ -335,5 +335,6 @@ function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=
 <script src="https://saintdou-weng.github.io/ac-admin/shared/vrt-section-fold-v1.js?v=20261212.3" defer></script>
 <script src="https://saintdou-weng.github.io/ac-admin/app/vrt-app-install.js?v=20261219.5" defer></script>
 <script src="./hp-pinball.js?v=20261219.5" defer></script>
+<script src="./shared/vrt-hra-home-order-v1.js?v=20261219.1" defer></script>
 </body>
 </html>
