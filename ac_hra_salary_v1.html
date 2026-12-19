@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
-<head><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
+<html data-vrt-group-fold lang="zh-TW">
+<head>
+<script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1"></script><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <script src="../ac-hra-portal/shared/ac-storage.js?v=1" data-offload="ac_hra_cloud_state_*,ac_hra_manpower_cloud_manifest_v2,ac_hra_smart_sync_v2_*,vrt_nursing_fees_v2,ac_hra_joins,ac_hra_resigns,vrt_dashProbs"></script>
@@ -103,8 +104,8 @@ table.edit td input,table.edit td select{width:100%;min-width:60px;border:1px so
 
 <main>
   <!-- ═══ Dashboard ═══ -->
-  <section class="view on" id="view-dashboard">
-    <div class="cards">
+  <section class="view on" id="view-dashboard" data-vrt-fold-root="view-dashboard" data-vrt-fold-explicit>
+    <div class="cards" data-vrt-fold-kind="cards">
       <div class="kpi"><div class="label" data-i18n="kpiActive">在職人數</div><div class="value" id="kActive">0</div><div class="sub" id="kActiveSub"></div></div>
       <div class="kpi gold"><div class="label" data-i18n="kpiProbation">試用期中</div><div class="value" id="kProbation">0</div><div class="sub" id="kProbationSub"></div></div>
       <div class="kpi blue"><div class="label" data-i18n="kpiConfirmSoon">30 天內轉正</div><div class="value" id="kConfirmSoon">0</div><div class="sub" data-i18n="autoPlus2">轉正底薪自動 +$2</div></div>
@@ -114,22 +115,22 @@ table.edit td input,table.edit td select{width:100%;min-width:60px;border:1px so
     <div class="grid2">
       <div class="panel" style="margin-top:0">
         <div class="panel-head"><h2 data-i18n="byDept">部門彙總</h2><span class="hint" id="dashAsOf"></span></div>
-        <div class="table-wrap"><table><thead><tr><th data-i18n="dept">部門</th><th class="num" data-i18n="headcount">人數</th><th class="num" data-i18n="probation">試用</th><th class="num" data-i18n="regular">正式</th><th class="num" data-i18n="basicSum">底薪合計</th><th class="num" data-i18n="allowSum">加給合計</th><th class="num" data-i18n="monthlyTotal">月固定合計</th></tr></thead><tbody id="dashDeptBody"></tbody></table></div>
+        <div class="table-wrap" data-vrt-fold-kind="list"><table><thead><tr><th data-i18n="dept">部門</th><th class="num" data-i18n="headcount">人數</th><th class="num" data-i18n="probation">試用</th><th class="num" data-i18n="regular">正式</th><th class="num" data-i18n="basicSum">底薪合計</th><th class="num" data-i18n="allowSum">加給合計</th><th class="num" data-i18n="monthlyTotal">月固定合計</th></tr></thead><tbody id="dashDeptBody"></tbody></table></div>
       </div>
       <div class="panel" style="margin-top:0"><div class="panel-head"><h2 data-i18n="dataStatus">資料狀態</h2></div><div class="panel-body"><div class="notice" id="dataStatusNote"></div><div style="height:10px"></div><div class="notice warn" id="ruleNote"></div></div></div>
     </div>
     <div class="panel">
       <div class="panel-head"><h2 data-i18n="upcoming">近期轉正（未來 60 天）</h2></div>
-      <div class="table-wrap"><table><thead><tr><th data-i18n="empId">工號</th><th data-i18n="name">姓名</th><th data-i18n="dept">部門</th><th data-i18n="position">職稱</th><th data-i18n="joinDate">到職日</th><th data-i18n="confirmDate">轉正日</th><th class="num" data-i18n="probBasic">試用底薪</th><th class="num" data-i18n="regBasic">轉正底薪</th></tr></thead><tbody id="upcomingBody"></tbody></table></div>
+      <div class="table-wrap" data-vrt-fold-kind="list"><table><thead><tr><th data-i18n="empId">工號</th><th data-i18n="name">姓名</th><th data-i18n="dept">部門</th><th data-i18n="position">職稱</th><th data-i18n="joinDate">到職日</th><th data-i18n="confirmDate">轉正日</th><th class="num" data-i18n="probBasic">試用底薪</th><th class="num" data-i18n="regBasic">轉正底薪</th></tr></thead><tbody id="upcomingBody"></tbody></table></div>
     </div>
   </section>
 
   <!-- ═══ Employees ═══ -->
-  <section class="view" id="view-employees">
+  <section class="view" id="view-employees" data-vrt-fold-root="view-employees" data-vrt-fold-explicit>
     <div class="panel" style="margin-top:0">
       <div class="panel-head">
         <h2 data-i18n="tabEmployees">員工薪資</h2>
-        <div class="filters">
+        <div class="filters" data-vrt-fold-kind="filter">
           <input id="empSearch" placeholder="搜尋工號／姓名／職稱" oninput="renderEmployees()">
           <select id="empStatusFilter" onchange="renderEmployees()"><option value="active" data-i18n="fActive">在職</option><option value="probation" data-i18n="fProbation">試用中</option><option value="regular" data-i18n="fRegular">正式</option><option value="unmatched" data-i18n="fUnmatched">未對到職等</option><option value="override" data-i18n="fOverride">有個人覆蓋</option><option value="resigned" data-i18n="fResigned">已離職</option><option value="all" data-i18n="fAll">全部</option></select>
           <select id="empTrackFilter" onchange="renderEmployees()"><option value="" data-i18n="allTracks">全部軌道</option><option value="prod" data-i18n="trackProd">生產</option><option value="admin" data-i18n="trackAdmin">行政</option></select>
@@ -138,7 +139,7 @@ table.edit td input,table.edit td select{width:100%;min-width:60px;border:1px so
         <button class="btn" onclick="pullOtherModules()" data-i18n="pullModules">從其他模組帶入員工</button>
         <button class="btn primary" onclick="openEmpForm()" data-i18n="addEmp">＋ 新增員工</button>
       </div>
-      <div class="table-wrap"><table id="empTable"><thead><tr>
+      <div class="table-wrap" data-vrt-fold-kind="list"><table id="empTable"><thead><tr>
         <th data-i18n="empId">工號</th><th data-i18n="name">姓名</th><th data-i18n="dept">部門</th><th data-i18n="section">組別</th><th data-i18n="position">職稱</th><th data-i18n="joinDate">到職日</th><th data-i18n="status">狀態</th><th data-i18n="grade">職等職級</th>
         <th class="num" data-i18n="basic">底薪</th><th class="num" data-i18n="job">職務</th><th class="num" data-i18n="skill">技術</th><th class="num" data-i18n="attendance">全勤</th><th class="num" data-i18n="housing">交通住宿</th><th class="num" data-i18n="temp">臨時</th><th class="num" data-i18n="total">合計</th><th></th>
       </tr></thead><tbody id="empBody"></tbody></table></div>
@@ -147,11 +148,11 @@ table.edit td input,table.edit td select{width:100%;min-width:60px;border:1px so
   </section>
 
   <!-- ═══ Grades ═══ -->
-  <section class="view" id="view-grades">
+  <section class="view" id="view-grades" data-vrt-fold-root="view-grades" data-vrt-fold-explicit>
     <div class="panel" style="margin-top:0">
       <div class="panel-head"><h2 data-i18n="basicWage">法定底薪（每年一筆）</h2><div class="grow"></div><button class="btn small" onclick="addBasicYear()" data-i18n="addYear">＋ 新增年度</button><button class="btn small primary" onclick="saveBasic()" data-i18n="save">儲存</button></div>
       <div class="panel-body"><div class="notice" data-i18n="basicNote">試用期底薪 = 正式底薪 − $2。明年調薪只需新增一筆年度，所有人自動從生效日起套用新底薪；加給不變。</div></div>
-      <div class="table-wrap"><table class="edit" style="min-width:600px"><thead><tr><th data-i18n="year">年度</th><th data-i18n="effectiveFrom">生效日</th><th class="num" data-i18n="probBasic">試用底薪</th><th class="num" data-i18n="regBasic">正式底薪</th><th data-i18n="note">備註</th><th></th></tr></thead><tbody id="basicBody"></tbody></table></div>
+      <div class="table-wrap" data-vrt-fold-kind="list"><table class="edit" style="min-width:600px"><thead><tr><th data-i18n="year">年度</th><th data-i18n="effectiveFrom">生效日</th><th class="num" data-i18n="probBasic">試用底薪</th><th class="num" data-i18n="regBasic">正式底薪</th><th data-i18n="note">備註</th><th></th></tr></thead><tbody id="basicBody"></tbody></table></div>
     </div>
     <div class="panel">
       <div class="panel-head"><h2 data-i18n="gradeTables">職等職級加給表</h2><span class="hint" data-i18n="gradeHint">每格 = 底薪 + 職務加給 + 技術加給 + 全勤 + 交通住宿（＋獨立臨時補助）</span><div class="grow"></div><button class="btn small" onclick="addGradeRow()" data-i18n="addGrade">＋ 新增職等</button><button class="btn small primary" onclick="saveGrades()" data-i18n="save">儲存</button></div>
@@ -161,16 +162,16 @@ table.edit td input,table.edit td select{width:100%;min-width:60px;border:1px so
           <span class="hint" data-i18n="previewYear">以年度預覽</span><select class="control" id="gradeYear" onchange="renderGrades()"></select>
         </div>
       </div>
-      <div class="table-wrap"><table class="edit"><thead><tr><th data-i18n="gradeTitle">職稱</th><th data-i18n="kind">職務</th><th data-i18n="rank">職等</th><th data-i18n="level">職級</th><th class="num" data-i18n="basic">底薪</th><th class="num" data-i18n="job">職務加給</th><th class="num" data-i18n="skill">技術加給</th><th class="num" data-i18n="attendance">全勤</th><th class="num" data-i18n="housing">交通住宿</th><th class="num" data-i18n="subtotal">架構小計</th><th class="num" data-i18n="withTemp">含臨時補助</th><th class="num" data-i18n="people">人數</th><th></th></tr></thead><tbody id="gradeBody"></tbody></table></div>
+      <div class="table-wrap" data-vrt-fold-kind="list"><table class="edit"><thead><tr><th data-i18n="gradeTitle">職稱</th><th data-i18n="kind">職務</th><th data-i18n="rank">職等</th><th data-i18n="level">職級</th><th class="num" data-i18n="basic">底薪</th><th class="num" data-i18n="job">職務加給</th><th class="num" data-i18n="skill">技術加給</th><th class="num" data-i18n="attendance">全勤</th><th class="num" data-i18n="housing">交通住宿</th><th class="num" data-i18n="subtotal">架構小計</th><th class="num" data-i18n="withTemp">含臨時補助</th><th class="num" data-i18n="people">人數</th><th></th></tr></thead><tbody id="gradeBody"></tbody></table></div>
     </div>
   </section>
 
   <!-- ═══ Titles ═══ -->
-  <section class="view" id="view-titles">
+  <section class="view" id="view-titles" data-vrt-fold-root="view-titles" data-vrt-fold-explicit>
     <div class="panel" style="margin-top:0">
       <div class="panel-head"><h2 data-i18n="titleMap">職稱對照（職稱 → 預設職等職級）</h2><div class="grow"></div><button class="btn small" onclick="addTitleRow()" data-i18n="addTitle">＋ 新增職稱</button><button class="btn small primary" onclick="saveTitles()" data-i18n="save">儲存</button></div>
       <div class="panel-body"><div class="notice" data-i18n="titleNote">新進員工匯入時依職稱自動給預設職等職級與試用月數；之後個別調整走「員工薪資」。工人試用 2 個月，辦公室與管理階層 3 個月。</div></div>
-      <div class="table-wrap"><table class="edit"><thead><tr><th data-i18n="dept">部門</th><th data-i18n="titleZh">職稱（中）</th><th data-i18n="titleEn">English Title</th><th data-i18n="track">軌道</th><th data-i18n="payTrack">薪資表</th><th data-i18n="band">建議帶</th><th data-i18n="defaultGrade">預設職等</th><th data-i18n="probMonths">試用月</th><th data-i18n="promo">升等條件</th><th class="num" data-i18n="people">人數</th><th></th></tr></thead><tbody id="titleBody"></tbody></table></div>
+      <div class="table-wrap" data-vrt-fold-kind="list"><table class="edit"><thead><tr><th data-i18n="dept">部門</th><th data-i18n="titleZh">職稱（中）</th><th data-i18n="titleEn">English Title</th><th data-i18n="track">軌道</th><th data-i18n="payTrack">薪資表</th><th data-i18n="band">建議帶</th><th data-i18n="defaultGrade">預設職等</th><th data-i18n="probMonths">試用月</th><th data-i18n="promo">升等條件</th><th class="num" data-i18n="people">人數</th><th></th></tr></thead><tbody id="titleBody"></tbody></table></div>
     </div>
   </section>
 
@@ -202,17 +203,17 @@ table.edit td input,table.edit td select{width:100%;min-width:60px;border:1px so
   </section>
 
   <!-- ═══ Compare ═══ -->
-  <section class="view" id="view-compare">
+  <section class="view" id="view-compare" data-vrt-fold-root="view-compare" data-vrt-fold-explicit>
     <div class="panel" style="margin-top:0">
       <div class="panel-head"><h2 data-i18n="tabCompare">年度比較</h2><span class="hint" data-i18n="compareHint">以目前在職人員與職等，比較兩個年度底薪表下的月固定成本。</span>
         <div class="grow"></div><select class="control" id="cmpA"></select><span>→</span><select class="control" id="cmpB"></select><button class="btn small primary" onclick="renderCompare()" data-i18n="run">計算</button></div>
-      <div class="cards" style="padding:14px 16px;grid-template-columns:repeat(4,minmax(150px,1fr))">
+      <div class="cards" style="padding:14px 16px;grid-template-columns:repeat(4,minmax(150px,1fr))" data-vrt-fold-kind="cards">
         <div class="kpi"><div class="label" id="cmpLabelA">A</div><div class="value" id="cmpTotalA">$0</div><div class="sub" data-i18n="perMonth">每月</div></div>
         <div class="kpi blue"><div class="label" id="cmpLabelB">B</div><div class="value" id="cmpTotalB">$0</div><div class="sub" data-i18n="perMonth">每月</div></div>
         <div class="kpi gold"><div class="label" data-i18n="deltaMonth">每月差額</div><div class="value" id="cmpDelta">$0</div><div class="sub" id="cmpDeltaSub"></div></div>
         <div class="kpi green"><div class="label" data-i18n="deltaYear">每年差額</div><div class="value" id="cmpDeltaYear">$0</div><div class="sub" data-i18n="x12">× 12 個月，不含加班與社保</div></div>
       </div>
-      <div class="table-wrap"><table><thead><tr><th data-i18n="dept">部門</th><th class="num" data-i18n="headcount">人數</th><th class="num" id="cmpColA">A</th><th class="num" id="cmpColB">B</th><th class="num" data-i18n="delta">差額</th></tr></thead><tbody id="cmpBody"></tbody></table></div>
+      <div class="table-wrap" data-vrt-fold-kind="list"><table><thead><tr><th data-i18n="dept">部門</th><th class="num" data-i18n="headcount">人數</th><th class="num" id="cmpColA">A</th><th class="num" id="cmpColB">B</th><th class="num" data-i18n="delta">差額</th></tr></thead><tbody id="cmpBody"></tbody></table></div>
     </div>
   </section>
 

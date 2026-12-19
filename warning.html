@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
+<html data-vrt-group-fold lang="zh-Hant">
+<head>
+<script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1"></script><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
 <script src="shared/hrpay-kv.js?v=3.9.26"></script>
 <script src="shared/hrpay-reporting.js?v=3.9.26"></script>
 <script src="shared/hrpay-tg-visual.js?v=20261118a"></script>
@@ -143,7 +144,7 @@
   </div>
 
   <!-- DASHBOARD -->
-  <div id="pane-dash" class="pane">
+  <div id="pane-dash" class="pane" data-vrt-fold-root="pane-dash" data-vrt-fold-explicit>
     <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 mb-4">
       <div class="bg-white border border-slate-100 shadow-sm rounded-xl p-4 anim">
         <p class="text-[11px] text-slate-400 font-medium" data-en="TOTAL">本期警告 TOTAL</p>
@@ -174,25 +175,25 @@
       <div class="bg-white border border-slate-100 shadow-sm rounded-xl p-4 anim">
         <p class="text-sm font-semibold text-slate-700 mb-1" data-en="Trend by Level">各等級趨勢</p>
         <p id="trend-note" class="text-[11px] text-slate-400 mb-3"></p>
-        <div class="ch300"><canvas id="trend-chart"></canvas></div>
+        <div class="ch300" data-vrt-fold-kind="charts"><canvas id="trend-chart"></canvas></div>
       </div>
       <div class="bg-white border border-slate-100 shadow-sm rounded-xl p-4 anim anim-1">
         <p class="text-sm font-semibold text-slate-700 mb-1" data-en="By Department">各部門警告數</p>
         <p class="text-[11px] text-slate-400 mb-3" data-en="Top 15 · this period">本期間 · 前 15 名</p>
-        <div class="ch300"><canvas id="dept-chart"></canvas></div>
+        <div class="ch300" data-vrt-fold-kind="charts"><canvas id="dept-chart"></canvas></div>
       </div>
     </div>
   </div>
 
   <!-- TIME -->
-  <div id="pane-time" class="pane hidden">
+  <div id="pane-time" class="pane hidden" data-vrt-fold-root="pane-time" data-vrt-fold-explicit>
     <div class="bg-white border border-slate-100 shadow-sm rounded-xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center gap-3">
         <p id="time-title" class="text-sm font-semibold text-slate-700 flex-1">📅 每月明細</p>
         <button onclick="exportCSV('time')" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">⬇ CSV</button>
       </div>
       <div id="time-note" class="px-4 py-2 text-[11px] text-slate-500 bg-slate-50 border-b border-slate-100"></div>
-      <div class="overflow-x-auto"><table class="w-full text-xs">
+      <div class="overflow-x-auto" data-vrt-fold-kind="list"><table class="w-full text-xs">
         <thead class="bg-slate-50 text-slate-500"><tr id="time-thead"></tr></thead>
         <tbody id="time-tbody"></tbody>
         <tfoot class="bg-slate-50 font-bold text-slate-700 border-t-2 border-slate-200"><tr id="time-tfoot"></tr></tfoot>
@@ -201,7 +202,7 @@
   </div>
 
   <!-- DEPT -->
-  <div id="pane-dept" class="pane hidden">
+  <div id="pane-dept" class="pane hidden" data-vrt-fold-root="pane-dept" data-vrt-fold-explicit>
     <div class="bg-white border border-slate-100 shadow-sm rounded-xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center gap-3">
         <p class="text-sm font-semibold text-slate-700 flex-1" data-en="🏭 By Department">🏭 各部門明細</p>
@@ -211,7 +212,7 @@
         </div>
         <button onclick="exportCSV('dept')" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">⬇ CSV</button>
       </div>
-      <div class="overflow-x-auto"><table class="w-full text-xs">
+      <div class="overflow-x-auto" data-vrt-fold-kind="list"><table class="w-full text-xs">
         <thead class="bg-slate-50 text-slate-500"><tr id="dept-thead"></tr></thead>
         <tbody id="dept-tbody"></tbody>
         <tfoot class="bg-slate-50 font-bold text-slate-700 border-t-2 border-slate-200"><tr id="dept-tfoot"></tr></tfoot>
@@ -220,7 +221,7 @@
   </div>
 
   <!-- LIST -->
-  <div id="pane-list" class="pane hidden">
+  <div id="pane-list" class="pane hidden" data-vrt-fold-root="pane-list" data-vrt-fold-explicit>
     <div class="bg-white border border-slate-100 shadow-sm rounded-xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center gap-3">
         <input id="li-q" oninput="renderList()" placeholder="搜尋 工號 / 姓名 / 部門 / 事由…"
@@ -232,7 +233,7 @@
         <span id="li-count" class="text-[11px] text-slate-400"></span>
         <button onclick="exportCSV('list')" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">⬇ CSV</button>
       </div>
-      <div class="overflow-x-auto max-h-[70vh] overflow-y-auto"><table class="w-full text-xs">
+      <div class="overflow-x-auto max-h-[70vh] overflow-y-auto" data-vrt-fold-kind="list"><table class="w-full text-xs">
         <thead class="bg-slate-50 text-slate-500 sticky top-0"><tr id="li-thead"></tr></thead>
         <tbody id="li-tbody"></tbody>
       </table></div>

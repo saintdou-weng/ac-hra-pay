@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
-<head><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
+<html data-vrt-group-fold lang="zh-TW">
+<head>
+<script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1"></script><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VRT Payroll & Cost Analytics Dashboard</title>
@@ -250,7 +251,7 @@ body{font-family:'DM Sans',sans-serif;}
 <div id="unsent-box" style="display:none"></div>
 
 <!-- ────── DASHBOARD PANE ────── -->
-<div id="pane-dashboard" class="tab-pane">
+<div id="pane-dashboard" class="tab-pane" data-vrt-fold-root="pane-dashboard" data-vrt-fold-explicit>
   <!-- EMPTY STATE -->
   <div id="dash-empty" class="flex flex-col items-center justify-center py-24 text-center">
     <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
@@ -347,12 +348,12 @@ body{font-family:'DM Sans',sans-serif;}
       <div class="lg:col-span-3 bg-white rounded-xl border border-slate-100 shadow-sm p-4 anim">
         <p class="text-sm font-semibold text-slate-700 mb-1">各部門薪資成本 Department Payroll Cost</p>
         <p class="text-[11px] text-slate-400 mb-3">Total Salary · USD</p>
-        <div class="ch260"><canvas id="dept-chart"></canvas></div>
+        <div class="ch260" data-vrt-fold-kind="charts"><canvas id="dept-chart"></canvas></div>
       </div>
       <div class="lg:col-span-2 bg-white rounded-xl border border-slate-100 shadow-sm p-4 anim anim-2">
         <p class="text-sm font-semibold text-slate-700 mb-1">薪資結構 Cost Breakdown</p>
         <p class="text-[11px] text-slate-400 mb-3">Basic / Incentive / OT / Deductions</p>
-        <div class="ch260"><canvas id="breakdown-chart"></canvas></div>
+        <div class="ch260" data-vrt-fold-kind="charts"><canvas id="breakdown-chart"></canvas></div>
       </div>
     </div>
 
@@ -364,7 +365,7 @@ body{font-family:'DM Sans',sans-serif;}
           <p class="text-[11px] text-slate-400 mt-0.5">Headcount · Cost · Per capita</p>
         </div>
       </div>
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-vrt-fold-kind="list">
         <table class="w-full text-xs">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-100">
@@ -385,7 +386,7 @@ body{font-family:'DM Sans',sans-serif;}
 </div>
 
 <!-- ────── COST ANALYTICS PANE ────── -->
-<div id="pane-cost" class="tab-pane hidden">
+<div id="pane-cost" class="tab-pane hidden" data-vrt-fold-root="pane-cost" data-vrt-fold-explicit>
   <div id="cost-empty" class="flex flex-col items-center justify-center py-24 text-center">
     <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
       <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -499,7 +500,7 @@ body{font-family:'DM Sans',sans-serif;}
         </div>
         <span id="rp-count" class="text-[11px] text-slate-400"></span>
       </div>
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-vrt-fold-kind="list">
         <table class="w-full text-xs">
           <thead class="bg-slate-50 text-slate-500"><tr id="rp-thead"></tr></thead>
           <tbody id="rp-tbody"></tbody>
@@ -512,19 +513,19 @@ body{font-family:'DM Sans',sans-serif;}
       <div class="bg-white border border-slate-100 shadow-sm rounded-xl p-4 anim">
         <p class="text-sm font-semibold text-slate-700 mb-1">人均薪資成本 Per Capita Cost by Dept</p>
         <p class="text-[11px] text-slate-400 mb-3">Average salary per associate</p>
-        <div class="ch260"><canvas id="percap-chart"></canvas></div>
+        <div class="ch260" data-vrt-fold-kind="charts"><canvas id="percap-chart"></canvas></div>
       </div>
       <div class="bg-white border border-slate-100 shadow-sm rounded-xl p-4 anim anim-1">
         <p class="text-sm font-semibold text-slate-700 mb-1">部門每日人工成本 Daily Labor Cost</p>
         <p class="text-[11px] text-slate-400 mb-3">Total dept cost ÷ 26 working days</p>
-        <div class="ch260"><canvas id="daily-chart"></canvas></div>
+        <div class="ch260" data-vrt-fold-kind="charts"><canvas id="daily-chart"></canvas></div>
       </div>
     </div>
 
     <!-- Cost detail table -->
     <div class="bg-white border border-slate-100 shadow-sm rounded-xl p-4 anim anim-2">
       <p class="text-sm font-semibold text-slate-700 mb-3">各部門多維成本明細 Department Cost Detail</p>
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-vrt-fold-kind="list">
         <table class="w-full text-xs">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-100">
@@ -552,7 +553,7 @@ body{font-family:'DM Sans',sans-serif;}
           <p class="text-[11px] text-slate-400 mt-0.5">Per employee average · 含退休金估算 incl. Pension estimate</p>
         </div>
       </div>
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-vrt-fold-kind="list">
         <table class="w-full text-xs">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-100">
@@ -576,7 +577,7 @@ body{font-family:'DM Sans',sans-serif;}
 </div>
 
 <!-- ────── AUDIT PANE ────── -->
-<div id="pane-audit" class="tab-pane hidden">
+<div id="pane-audit" class="tab-pane hidden" data-vrt-fold-root="pane-audit" data-vrt-fold-explicit>
   <div id="audit-empty" class="flex flex-col items-center justify-center py-24 text-center">
     <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
       <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -610,7 +611,7 @@ body{font-family:'DM Sans',sans-serif;}
       <span id="audit-count-label" class="text-xs text-slate-400 jmono"></span>
     </div>
     <div class="bg-white border border-slate-100 shadow-sm rounded-xl overflow-hidden">
-      <div class="tbl-wrap">
+      <div class="tbl-wrap" data-vrt-fold-kind="list">
         <table class="w-full text-[11px]">
           <thead class="bg-slate-50 border-b border-slate-100 sticky top-0 z-10">
             <tr>
@@ -648,18 +649,18 @@ body{font-family:'DM Sans',sans-serif;}
 </div>
 
 <!-- ────── HISTORY PANE ────── -->
-<div id="pane-history" class="tab-pane hidden">
+<div id="pane-history" class="tab-pane hidden" data-vrt-fold-root="pane-history" data-vrt-fold-explicit>
   <div class="flex items-center justify-between mb-4">
     <p class="text-sm font-semibold text-slate-600">已儲存月份 Stored Periods
       <button onclick="refreshHistory()" class="ml-2 text-xs text-sky-600 underline hover:no-underline font-normal">↻ Refresh</button>
     </p>
   </div>
-  <div id="history-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3"></div>
+  <div id="history-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3" data-vrt-fold-kind="cards"></div>
   <div id="history-empty" class="hidden py-20 text-center text-slate-300 font-medium">尚無歷史資料 · No history yet</div>
 </div>
 
 <!-- ────── YEAR COMPARISON PANE ────── -->
-<div id="pane-compare" class="tab-pane hidden">
+<div id="pane-compare" class="tab-pane hidden" data-vrt-fold-root="pane-compare" data-vrt-fold-explicit>
   <div class="flex flex-wrap items-center gap-3 mb-4">
     <p class="text-sm font-semibold text-slate-600">📈 跨月薪資對比 Payroll Comparison</p>
     <div id="compare-period-pills" class="flex flex-wrap gap-2"></div>
@@ -670,25 +671,25 @@ body{font-family:'DM Sans',sans-serif;}
   <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-4 mb-4">
     <p class="text-sm font-semibold text-slate-700 mb-1">總薪資走勢 Total Payroll Trend</p>
     <p class="text-[11px] text-slate-400 mb-3">USD · Stated Total Salary per Period</p>
-    <div style="position:relative;height:220px"><canvas id="trend-chart"></canvas></div>
+    <div style="position:relative;height:220px" data-vrt-fold-kind="charts"><canvas id="trend-chart"></canvas></div>
   </div>
 
   <!-- Per-dept stacked comparison -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
     <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-4">
       <p class="text-sm font-semibold text-slate-700 mb-1">人數對比 Headcount by Period</p>
-      <div style="position:relative;height:220px"><canvas id="compare-head-chart"></canvas></div>
+      <div style="position:relative;height:220px" data-vrt-fold-kind="charts"><canvas id="compare-head-chart"></canvas></div>
     </div>
     <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-4">
       <p class="text-sm font-semibold text-slate-700 mb-1">人均薪資對比 Avg Salary by Period</p>
-      <div style="position:relative;height:220px"><canvas id="compare-avg-chart"></canvas></div>
+      <div style="position:relative;height:220px" data-vrt-fold-kind="charts"><canvas id="compare-avg-chart"></canvas></div>
     </div>
   </div>
 
   <!-- Month-by-month table -->
   <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-4">
     <p class="text-sm font-semibold text-slate-700 mb-3">各月份薪資明細對比 Month-by-Month Detail</p>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto" data-vrt-fold-kind="list">
       <table class="w-full text-xs">
         <thead><tr id="compare-thead" class="bg-slate-50 border-b border-slate-100"></tr></thead>
         <tbody id="compare-tbody"></tbody>
@@ -701,7 +702,7 @@ body{font-family:'DM Sans',sans-serif;}
     <p class="text-sm font-semibold text-amber-800 mb-2">🏦 退休金預估 Pension Cost Projection (Oct-2022 Policy)</p>
     <p class="text-xs text-amber-700 mb-3">公式：Total Salary × 4,080 KHR，限制 400,000–1,200,000 KHR（2026-11 起 600,000–1,500,000 KHR），× 2% 退休金率（2027-10 起推估 4%）<br>
     Formula: Salary × 4,080 KHR (capped 400K–1.2M KHR; 600K–1.5M from 2026-11) × 2% (4% projected from 2027-10)</p>
-    <div id="pension-table-wrap" class="overflow-x-auto">
+    <div id="pension-table-wrap" class="overflow-x-auto" data-vrt-fold-kind="list">
       <table class="w-full text-xs">
         <thead><tr id="pension-thead" class="bg-amber-100 border-b border-amber-200"></tr></thead>
         <tbody id="pension-tbody"></tbody>
@@ -711,7 +712,7 @@ body{font-family:'DM Sans',sans-serif;}
 </div>
 
 <!-- ────── BREAKDOWN PANE 分項對比 ────── -->
-<div id="pane-breakdown" class="tab-pane hidden">
+<div id="pane-breakdown" class="tab-pane hidden" data-vrt-fold-root="pane-breakdown" data-vrt-fold-explicit>
   <div id="bd-empty" class="flex flex-col items-center justify-center py-24 text-center">
     <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-4"><span class="text-3xl">🧾</span></div>
     <p class="text-slate-400 font-medium">請先上傳薪資檔案 · Upload payroll files first</p>
@@ -763,7 +764,7 @@ body{font-family:'DM Sans',sans-serif;}
         <p class="text-sm font-semibold text-slate-600">各部門薪資組成明細 Department Component Breakdown</p>
         <span id="bd-scope" class="text-[11px] text-slate-400"></span>
       </div>
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" data-vrt-fold-kind="list">
         <table class="w-full text-xs">
           <thead class="bg-slate-50 text-slate-500">
             <tr id="bd-thead"></tr>
@@ -793,8 +794,8 @@ body{font-family:'DM Sans',sans-serif;}
         </select>
       </div>
       <div class="p-4">
-        <div class="relative" style="height:280px"><canvas id="pay-trend-chart"></canvas></div>
-        <div class="overflow-x-auto mt-3"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500"><tr><th class="px-3 py-2 text-left">Period</th><th class="px-3 py-2 text-right">Staff</th><th class="px-3 py-2 text-right">Amount</th><th class="px-3 py-2 text-right">Per Person</th><th class="px-3 py-2 text-right">% of Net</th></tr></thead><tbody id="pt-tbody"></tbody></table></div>
+        <div class="relative" style="height:280px" data-vrt-fold-kind="charts"><canvas id="pay-trend-chart"></canvas></div>
+        <div class="overflow-x-auto mt-3" data-vrt-fold-kind="list"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500"><tr><th class="px-3 py-2 text-left">Period</th><th class="px-3 py-2 text-right">Staff</th><th class="px-3 py-2 text-right">Amount</th><th class="px-3 py-2 text-right">Per Person</th><th class="px-3 py-2 text-right">% of Net</th></tr></thead><tbody id="pt-tbody"></tbody></table></div>
         <div id="pt-note" class="text-[11px] text-slate-400 mt-2"></div>
       </div>
     </div>
@@ -805,7 +806,7 @@ body{font-family:'DM Sans',sans-serif;}
         <p class="text-sm font-semibold text-slate-700">🧪 資料抓取覆蓋 Data Capture Check</p>
         <p class="text-[11px] text-slate-400 mt-0.5">Base、OT、Net 三條公式同時自檢；0 是有效值，不會因為是 0 就當成「沒抓到」。</p>
       </div>
-      <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500"><tr><th class="px-3 py-2 text-left">Period</th><th class="px-3 py-2 text-left">Source</th><th class="px-3 py-2 text-right">Records</th><th class="px-3 py-2 text-right">Base Formula</th><th class="px-3 py-2 text-right">OT Formula</th><th class="px-3 py-2 text-right">Net Formula</th><th class="px-3 py-2 text-left">Status</th></tr></thead><tbody id="pc-tbody"></tbody></table></div>
+      <div class="overflow-x-auto" data-vrt-fold-kind="list"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-500"><tr><th class="px-3 py-2 text-left">Period</th><th class="px-3 py-2 text-left">Source</th><th class="px-3 py-2 text-right">Records</th><th class="px-3 py-2 text-right">Base Formula</th><th class="px-3 py-2 text-right">OT Formula</th><th class="px-3 py-2 text-right">Net Formula</th><th class="px-3 py-2 text-left">Status</th></tr></thead><tbody id="pc-tbody"></tbody></table></div>
       <div class="px-4 py-3 text-[11px] text-slate-500 bg-slate-50">來源欄位：實際固定薪分項使用 Payroll 隱藏計算欄 Basic/Seniority/Position/Skill/Language；OT 使用 Night/Holiday/Regular/Night OT/Sunday；Net 以 Subtotal + OT − NSSF − Union − Tax 驗證。若來源版型變動，這裡會先亮紅，不會把錯欄位默默當成 $0。</div>
     </div>
   </div>

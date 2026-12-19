@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
+<html data-vrt-group-fold lang="zh-Hant">
+<head>
+<script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1"></script><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🛑 Shutdown Analytics | AC-HRA-PAY</title>
@@ -139,7 +140,7 @@
   </div>
 
   <!-- DASHBOARD -->
-  <div id="pane-dash" class="pane">
+  <div id="pane-dash" class="pane" data-vrt-fold-root="pane-dash" data-vrt-fold-explicit>
     <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
       <div class="bg-white border border-slate-100 shadow-sm rounded-xl p-4 anim">
         <p class="text-[11px] text-slate-400 font-medium" data-en="EVENTS">停工次數 EVENTS</p>
@@ -166,25 +167,25 @@
       <div class="bg-white border border-slate-100 shadow-sm rounded-xl p-4 anim">
         <p class="text-sm font-semibold text-slate-700 mb-1" data-en="Trend">停工趨勢</p>
         <p id="trend-note" class="text-[11px] text-slate-400 mb-3"></p>
-        <div class="ch300"><canvas id="trend-chart"></canvas></div>
+        <div class="ch300" data-vrt-fold-kind="charts"><canvas id="trend-chart"></canvas></div>
       </div>
       <div class="bg-white border border-slate-100 shadow-sm rounded-xl p-4 anim anim-1">
         <p class="text-sm font-semibold text-slate-700 mb-1" data-en="Shutdown Line Ratio">停工組數比例分布</p>
         <p class="text-[11px] text-slate-400 mb-3" data-en="How much of the factory stopped each time">每次停工影響的產線占比</p>
-        <div class="ch300"><canvas id="scale-chart"></canvas></div>
+        <div class="ch300" data-vrt-fold-kind="charts"><canvas id="scale-chart"></canvas></div>
       </div>
     </div>
   </div>
 
   <!-- TIME DETAIL -->
-  <div id="pane-time" class="pane hidden">
+  <div id="pane-time" class="pane hidden" data-vrt-fold-root="pane-time" data-vrt-fold-explicit>
     <div class="bg-white border border-slate-100 shadow-sm rounded-xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center gap-3">
         <p id="time-title" class="text-sm font-semibold text-slate-700 flex-1">📅 每月明細</p>
         <button onclick="exportCSV('time')" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">⬇ CSV</button>
       </div>
       <div id="time-note" class="px-4 py-2 text-[11px] text-slate-500 bg-slate-50 border-b border-slate-100"></div>
-      <div class="overflow-x-auto"><table class="w-full text-xs" data-keynote="off">
+      <div class="overflow-x-auto" data-vrt-fold-kind="list"><table class="w-full text-xs" data-keynote="off">
         <thead class="bg-slate-50 text-slate-500"><tr id="time-thead"></tr></thead>
         <tbody id="time-tbody"></tbody>
         <tfoot class="bg-slate-50 font-bold text-slate-700 border-t-2 border-slate-200"><tr id="time-tfoot"></tr></tfoot>
@@ -193,7 +194,7 @@
   </div>
 
   <!-- EVENTS -->
-  <div id="pane-events" class="pane hidden">
+  <div id="pane-events" class="pane hidden" data-vrt-fold-root="pane-events" data-vrt-fold-explicit>
     <div class="bg-white border border-slate-100 shadow-sm rounded-xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center gap-3">
         <input id="ev-q" oninput="renderEvents()" placeholder="搜尋日期 / 星期…"
@@ -208,7 +209,7 @@
         <button onclick="sdxScan()" class="text-xs px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 transition" title="用考勤打卡找出歷史停工日，點日期看每個員工的工時">🔎 歷史停工（依打卡）</button>
         <button onclick="sdxExportWorkbook()" class="text-xs px-3 py-1.5 rounded-lg border border-emerald-200 text-emerald-700 hover:bg-emerald-50 transition" title="匯出全部停工事件（每年一張），可在 Excel 修改／新增後拖回智慧匯入更新">⬇ Excel（可改後匯回）</button>
       </div>
-      <div class="overflow-x-auto max-h-[70vh] overflow-y-auto"><table class="w-full text-xs" data-keynote="off">
+      <div class="overflow-x-auto max-h-[70vh] overflow-y-auto" data-vrt-fold-kind="list"><table class="w-full text-xs" data-keynote="off">
         <thead class="bg-slate-50 text-slate-500 sticky top-0"><tr id="ev-thead"></tr></thead>
         <tbody id="ev-tbody"></tbody>
       </table></div>
@@ -219,7 +220,7 @@
   <div id="pane-pattern" class="pane hidden"><div id="pattern-body"></div></div>
 
   <!-- REPORT -->
-  <div id="pane-report" class="pane hidden">
+  <div id="pane-report" class="pane hidden" data-vrt-fold-root="pane-report" data-vrt-fold-explicit>
     <div class="bg-white border border-slate-100 shadow-sm rounded-xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center gap-3">
         <p class="text-sm font-semibold text-slate-700 flex-1" data-en="📈 Period Report">📈 期間報表</p>
@@ -230,7 +231,7 @@
         </div>
         <span id="rp-count" class="text-[11px] text-slate-400"></span>
       </div>
-      <div class="overflow-x-auto"><table class="w-full text-xs" data-keynote="off">
+      <div class="overflow-x-auto" data-vrt-fold-kind="list"><table class="w-full text-xs" data-keynote="off">
         <thead class="bg-slate-50 text-slate-500"><tr id="rp-thead"></tr></thead>
         <tbody id="rp-tbody"></tbody>
       </table></div>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
-<head><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
+<html data-vrt-group-fold lang="zh-TW">
+<head>
+<script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1"></script><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AC HRA · 職位異動管理 Position Transfer v3.7</title>
@@ -163,16 +164,16 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
 <div id="app" style="display:none">
 
 <!-- ────────── 總覽 ────────── -->
-<section id="pn-ov" class="pane space-y-4">
+<section id="pn-ov" class="pane space-y-4" data-vrt-fold-root="pn-ov" data-vrt-fold-explicit>
   <div id="unsent-box-ov" style="display:none"></div>
   <div id="nav-ov"></div>
-  <div id="ov-kpi" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+  <div id="ov-kpi" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3" data-vrt-fold-kind="cards"></div>
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
     <div class="sect lg:col-span-2"><h3>📈 <span data-t="c_trend">異動趨勢 Transfer Trend</span>
         <span class="ml-auto text-[11px] font-normal text-slate-400" data-t="c_trend2">依目前時間單位滾動顯示</span></h3>
-      <div class="p-3"><div class="ch280"><canvas id="ch-trend"></canvas></div></div></div>
+      <div class="p-3"><div class="ch280" data-vrt-fold-kind="charts"><canvas id="ch-trend"></canvas></div></div></div>
     <div class="sect"><h3>🍩 <span data-t="c_mix">類型組成 Type Mix</span></h3>
-      <div class="p-3"><div class="ch280"><canvas id="ch-mix"></canvas></div></div></div>
+      <div class="p-3"><div class="ch280" data-vrt-fold-kind="charts"><canvas id="ch-mix"></canvas></div></div></div>
   </div>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
     <div class="sect"><h3>🔀 <span data-t="c_net">部門淨流動 Net Movement</span></h3>
@@ -186,7 +187,7 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
 </section>
 
 <!-- ────────── 團體調轉 ────────── -->
-<section id="pn-grp" class="pane space-y-4" style="display:none">
+<section id="pn-grp" class="pane space-y-4" style="display:none" data-vrt-fold-root="pn-grp" data-vrt-fold-explicit>
   <div id="nav-grp"></div>
   <div class="sect p-3 flex flex-wrap gap-2 items-center no-print">
     <span class="text-[13px] text-slate-500 font-medium" data-t="grule">分批規則</span>
@@ -204,12 +205,12 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
     <button onclick="openGrp('')" class="btn border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100">➕ <span data-t="new_grp">團體調轉</span></button>
     <span id="grp-count" class="text-[13px] text-slate-400 jmono ml-auto"></span>
   </div>
-  <div id="grp-kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+  <div id="grp-kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3" data-vrt-fold-kind="cards"></div>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
     <div class="sect"><h3>📊 <span data-t="c_from">原部門移出 Out by Dept</span></h3>
-      <div class="p-3"><div class="ch240"><canvas id="ch-gfrom"></canvas></div></div></div>
+      <div class="p-3"><div class="ch240" data-vrt-fold-kind="charts"><canvas id="ch-gfrom"></canvas></div></div></div>
     <div class="sect"><h3>📊 <span data-t="c_to2">新部門移入 In by Dept</span></h3>
-      <div class="p-3"><div class="ch240"><canvas id="ch-gto"></canvas></div></div></div>
+      <div class="p-3"><div class="ch240" data-vrt-fold-kind="charts"><canvas id="ch-gto"></canvas></div></div></div>
   </div>
   <div class="sect"><h3>📦 <span data-t="t_batch">批次清單 Batch List</span>
       <span class="ml-auto text-[11px] font-normal text-slate-400" data-t="t_batch2">點批次可展開／編輯</span></h3>
@@ -217,7 +218,7 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
 </section>
 
 <!-- ────────── 個人調職 ────────── -->
-<section id="pn-ind" class="pane space-y-4" style="display:none">
+<section id="pn-ind" class="pane space-y-4" style="display:none" data-vrt-fold-root="pn-ind" data-vrt-fold-explicit>
   <div id="nav-ind"></div>
   <div class="sect p-3 flex flex-wrap gap-2 items-center no-print">
     <select id="f-ind-reason" multiple data-vrt-multi data-vrt-key="tr-f-ind-reason" data-label="原因" onchange="renderInd()" class="fsel"><option value="">全部原因</option></select>
@@ -228,12 +229,12 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
     <button onclick="openInd('')" class="btn border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100">➕ <span data-t="new_ind">個人調職</span></button>
     <span id="ind-count" class="text-[13px] text-slate-400 jmono ml-auto"></span>
   </div>
-  <div id="ind-kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+  <div id="ind-kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3" data-vrt-fold-kind="cards"></div>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
     <div class="sect"><h3>💰 <span data-t="c_salcmp">六項薪資前後對比 Salary Components</span></h3>
-      <div class="p-3"><div class="ch240"><canvas id="ch-sal"></canvas></div></div></div>
+      <div class="p-3"><div class="ch240" data-vrt-fold-kind="charts"><canvas id="ch-sal"></canvas></div></div></div>
     <div class="sect"><h3>📈 <span data-t="c_adj">調薪金額趨勢 Adjustment Trend</span></h3>
-      <div class="p-3"><div class="ch240"><canvas id="ch-adj"></canvas></div></div></div>
+      <div class="p-3"><div class="ch240" data-vrt-fold-kind="charts"><canvas id="ch-adj"></canvas></div></div></div>
   </div>
   <div class="sect"><h3>🧮 <span data-t="c_saltbl">薪資分項增減 Component Movement</span>
       <span class="ml-auto flex items-center gap-1"><button id="mb-total" onclick="setMetric('total')" class="navbtn navbtn-on" data-t="m_total">總額</button><button id="mb-cap" onclick="setMetric('cap')" class="navbtn navbtn-off" data-t="m_cap">人均</button></span></h3>
@@ -243,7 +244,7 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
 </section>
 
 <!-- ────────── 員工分析 ────────── -->
-<section id="pn-emp" class="pane space-y-4" style="display:none">
+<section id="pn-emp" class="pane space-y-4" style="display:none" data-vrt-fold-root="pn-emp" data-vrt-fold-explicit>
   <div id="nav-emp"></div>
   <div class="sect p-3 flex flex-wrap gap-2 items-center no-print">
     <span class="text-[13px] text-slate-500 font-medium" data-t="empdim">分析角度</span>
@@ -259,12 +260,12 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
     <input id="f-emp-q" oninput="renderEmp()" placeholder="搜尋工號/姓名" class="fsel flex-1 min-w-[150px]">
     <span id="emp-count" class="text-[13px] text-slate-400 jmono ml-auto"></span>
   </div>
-  <div id="emp-kpi" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+  <div id="emp-kpi" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3" data-vrt-fold-kind="cards"></div>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
     <div class="sect"><h3>📊 <span data-t="c_freq">異動次數分佈 Frequency</span></h3>
-      <div class="p-3"><div class="ch240"><canvas id="ch-freq"></canvas></div></div></div>
+      <div class="p-3"><div class="ch240" data-vrt-fold-kind="charts"><canvas id="ch-freq"></canvas></div></div></div>
     <div class="sect"><h3>📊 <span data-t="c_ten">異動時年資分佈 Tenure at Transfer</span></h3>
-      <div class="p-3"><div class="ch240"><canvas id="ch-ten"></canvas></div></div></div>
+      <div class="p-3"><div class="ch240" data-vrt-fold-kind="charts"><canvas id="ch-ten"></canvas></div></div></div>
   </div>
   <div class="sect"><h3>👥 <span id="emp-title" data-t="t_emp">員工異動排行 Employee Ranking</span>
       <span class="ml-auto text-[11px] font-normal text-slate-400" data-t="t_emp2">點任一列展開該員工完整異動歷程</span></h3>
@@ -272,7 +273,7 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
 </section>
 
 <!-- ────────── 維度分析 ────────── -->
-<section id="pn-dim" class="pane space-y-4" style="display:none">
+<section id="pn-dim" class="pane space-y-4" style="display:none" data-vrt-fold-root="pn-dim" data-vrt-fold-explicit>
   <div id="nav-dim"></div>
   <div class="sect p-3 flex flex-wrap gap-2 items-center no-print">
     <span class="text-[13px] text-slate-500 font-medium" data-t="dim">統計維度</span>
@@ -290,7 +291,7 @@ tfoot td{font-weight:700;background:#f5f3ff;border-top:2px solid #ddd6fe;font-si
     <span id="dim-count" class="text-[13px] text-slate-400 jmono ml-auto"></span>
   </div>
   <div class="sect"><h3>📊 <span data-t="c_dimdist">維度分佈 Distribution</span></h3>
-    <div class="p-3"><div class="ch280"><canvas id="ch-dim"></canvas></div></div></div>
+    <div class="p-3"><div class="ch280" data-vrt-fold-kind="charts"><canvas id="ch-dim"></canvas></div></div></div>
   <div class="sect"><h3>🧮 <span data-t="c_dimtbl">維度明細 Dimension Table</span></h3>
     <div class="tbl-wrap" style="max-height:380px" id="dim-tbl"></div></div>
   <div class="sect"><h3>🔢 <span data-t="c_cross">期間 × 維度 交叉表 Cross Table</span>

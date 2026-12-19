@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
+<html data-vrt-group-fold lang="zh-Hant">
+<head>
+<script defer src="https://saintdou-weng.github.io/ac-admin/shared/vrt-group-fold-v1.js?v=20261219.1"></script><script src="shared/hrpay-gate.js?v=20261202dg5"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>📊 Summary Center | AC-HRA-PAY</title>
@@ -85,8 +86,8 @@ padding:11px 20px;border-radius:10px;font-size:.85rem;opacity:0;pointer-events:n
   </div>
 </header>
 
-<main>
-  <div class="kpis" id="kpis"></div>
+<main data-vrt-fold-root="report-summary" data-vrt-fold-explicit>
+  <div class="kpis" id="kpis" data-vrt-fold-kind="cards"></div>
 
   <div class="panel" id="cost-total-panel">
     <div class="ph"><h2>💰 費用加總 Cost Total</h2><span class="pill ok" id="cost-period">—</span></div>
@@ -108,11 +109,11 @@ padding:11px 20px;border-radius:10px;font-size:.85rem;opacity:0;pointer-events:n
     <div class="note">這裡直接加總 Payroll Projection 的逐人欄位，不用總額反推。若舊 Projection 沒有分項欄位，會明示要求重新開啟 Payroll 產生新版 Projection，不把缺欄位當作 0。</div>
   </div>
 
-  <div id="results"></div>
+  <div id="results" data-vrt-fold-kind="list"></div>
 
   <div class="panel">
     <div class="ph"><h2>📦 Projection 資料來源狀態</h2></div>
-    <div class="pb" id="src-list"></div>
+    <div class="pb" id="src-list" data-vrt-fold-kind="list"></div>
     <div class="note">本頁只做交叉核對，不重新計算薪資，也不會上傳任何資料。開頁／按「檢查雲端」會先比對小型雲端版本資訊；只有版本變更才下載完整 Projection，避免重複下載。</div>
   </div>
 </main>
