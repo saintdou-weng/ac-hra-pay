@@ -61,13 +61,14 @@ a.card::after{content:'↗';position:absolute;top:7px;right:9px;font-size:11px;c
 <script src="shared/hrpay-kv.js?v=3.9.26"></script>
 <script src="shared/hrpay-home-sync.js?v=3.9.26"></script>
 <script src="shared/hrpay-import-hub.js?v=3.9.28"></script>
+<link rel="icon" type="image/svg+xml" href="psj-w-brand.svg?v=20261220.1">
 </head>
 <body>
 <header>
   <div class="hwrap">
     <div class="brand">
-      <h1>💼 AC-HRA-<span class="g">PAY</span></h1>
-      <p data-i="sub">人資薪資分析平台 · Vantage River Textiles Co., Ltd.</p>
+      <h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" focusable="false" data-psj-w style="display:inline-block;vertical-align:middle;flex:none"><circle cx="32" cy="32" r="29" fill="#14385c" stroke="#78a8cb" stroke-width="2"/><path d="M14.5 22.5 23.2 43 32 28.6 40.8 43 49.5 22.5" fill="none" stroke="#fff" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/></svg> AC-HRA-<span class="g">PAY</span></h1>
+      <p data-i="sub">人資薪資分析平台</p>
     </div>
     <div class="hright">
       <div class="gas" id="gas"><span class="dot" id="gdot"></span><span id="gtxt">GAS…</span></div>
@@ -128,21 +129,21 @@ const GAS_URL = localStorage.getItem('hrpay_gas_url') || 'https://script.google.
 
 /* ── 三語 ── */
 const I18N={
- tc:{m10:'半年年資 Seniority',m10d:'正式工半年給付、Payroll 核對與年假試算',m11:'社會保險 NSSF',m11d:'E-Form 匯入、全額廠付、PDF 核對',sub:'人資薪資分析平台 · Vantage River Textiles Co., Ltd.',s1:'薪資核心 Payroll Core',s2:'人事管理 HR Management',s3:'總覽 Overview',
+ tc:{m10:'半年年資 Seniority',m10d:'正式工半年給付、Payroll 核對與年假試算',m11:'社會保險 NSSF',m11d:'E-Form 匯入、全額廠付、PDF 核對',sub:'人資薪資分析平台',s1:'薪資核心 Payroll Core',s2:'人事管理 HR Management',s3:'總覽 Overview',
   m1:'薪資 Payroll',m1d:'預支＋月結雙檔匯入、交叉稽核、Projection 輸出',m2:'預支 Advance',m2d:'首期發放清冊（整合於 Payroll Stage 1）',
   m3:'餐費 Meal Fee',m3d:'上／下半月雙批發放、匯率換算、異常偵測',m4:'OT / Bonus / Special OT',m4d:'一般加班、獎金與另行現金 Special OT 分開管理',
   m5:'員工 HR',m5d:'員工主檔、工號／姓名／部門對照',m6:'職位異動 Transfer',m6d:'調職／調薪申請與核可流程（Telegram 通知）',
   m7:'警告 Warning',m7d:'警告信登錄、失效追蹤、核可／退件',m8:'停工 Shutdown',m8d:'停工事件登錄與年度統計',
   m9:'總覽 Summary Center',m9d:'跨模組 Projection 交叉核對與異常清單',
   m12:'薪資架構／職等 Salary Structure',m12d:'職等與職稱對照、試用 +$2、年度調薪',m13:'年度考核／調薪 Annual Review',m13d:'A／B／C 考核、底薪調整＋考核調薪、部門小計（不含外籍、船務／會計部）'},
- en:{m10:'Seniority',m10d:'Half-year payment, Payroll audit and annual leave calculator',m11:'NSSF',m11d:'E-Form import, factory-paid contributions and PDF reconciliation',sub:'HR & Payroll Analytics Platform · Vantage River Textiles Co., Ltd.',s1:'Payroll Core',s2:'HR Management',s3:'Overview',
+ en:{m10:'Seniority',m10d:'Half-year payment, Payroll audit and annual leave calculator',m11:'NSSF',m11d:'E-Form import, factory-paid contributions and PDF reconciliation',sub:'HR & Payroll Analytics Platform',s1:'Payroll Core',s2:'HR Management',s3:'Overview',
   m1:'Payroll',m1d:'Advance + monthly import, cross-audit, projection export',m2:'Advance Pay',m2d:'First-phase payment (inside Payroll Stage 1)',
   m3:'Meal Fee',m3d:'Semi-monthly batches, FX conversion, anomaly detection',m4:'OT / Bonus / Special OT',m4d:'Separate normal OT, bonus and separately paid Special OT cash',
   m5:'Employee HR',m5d:'Employee master: ID / name / department',m6:'Transfer',m6d:'Position & salary change approval (Telegram notify)',
   m7:'Warning',m7d:'Warning letters, expiry tracking, approval flow',m8:'Shutdown',m8d:'Shutdown events & yearly statistics',
   m9:'Summary Center',m9d:'Cross-module projection reconciliation',
   m12:'Salary Structure & Grades',m12d:'Pay grades, title mapping, probation +$2, annual adjustment',m13:'Annual Review & Increase',m13d:'A / B / C review, base change + appraisal increase, department totals (excl. expats, shipping / accounting)'},
- km:{m10:'អតីតភាពការងារ',m10d:'ទូទាត់រៀងរាល់ឆមាស ផ្ទៀងផ្ទាត់ប្រាក់ខែ និងថ្ងៃឈប់សម្រាក',m11:'ប.ស.ស. NSSF',m11d:'នាំចូល E-Form រោងចក្របង់ទាំងស្រុង និងផ្ទៀងផ្ទាត់ PDF',sub:'វេទិកាវិភាគប្រាក់ខែ · Vantage River Textiles Co., Ltd.',s1:'ស្នូលប្រាក់ខែ',s2:'ការគ្រប់គ្រងធនធានមនុស្ស',s3:'ទិដ្ឋភាពរួម',
+ km:{m10:'អតីតភាពការងារ',m10d:'ទូទាត់រៀងរាល់ឆមាស ផ្ទៀងផ្ទាត់ប្រាក់ខែ និងថ្ងៃឈប់សម្រាក',m11:'ប.ស.ស. NSSF',m11d:'នាំចូល E-Form រោងចក្របង់ទាំងស្រុង និងផ្ទៀងផ្ទាត់ PDF',sub:'វេទិកាវិភាគប្រាក់ខែ',s1:'ស្នូលប្រាក់ខែ',s2:'ការគ្រប់គ្រងធនធានមនុស្ស',s3:'ទិដ្ឋភាពរួម',
   m1:'ប្រាក់ខែ Payroll',m1d:'នាំចូលឯកសារ បុរេប្រទាន+ប្រចាំខែ និងសវនកម្ម',m2:'បុរេប្រទាន Advance',m2d:'ការទូទាត់ដំណាក់កាលទី១ (ក្នុង Payroll)',
   m3:'ថ្លៃអាហារ Meal Fee',m3d:'ការទូទាត់ពីរដងក្នុងមួយខែ និងអត្រាប្តូរប្រាក់',m4:'OT / Bonus / Special OT',m4d:'គ្រប់គ្រង OT, Bonus និង Special OT ដាច់ដោយឡែក',
   m5:'បុគ្គលិក HR',m5d:'ទិន្នន័យបុគ្គលិក: លេខ / ឈ្មោះ / ផ្នែក',m6:'ផ្លាស់ប្តូរតំណែង',m6d:'ការស្នើសុំ និងអនុម័ត (ជូនដំណឹង Telegram)',
