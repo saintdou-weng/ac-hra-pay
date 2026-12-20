@@ -103,3 +103,6 @@ new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.hra-home
 window.addEventListener('resize',later,{passive:true});window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith('vrt_hra_home_order_v1:'))later()});
 render();
 })();
+
+/* Home section controls are integrated in the existing home-card editor. */
+(()=>{const d=document,id='psj-home-3d-layout-loader';if(window.top!==window||d.getElementById(id)||new URLSearchParams(location.search).has('qr'))return;const s=d.createElement('script');s.id=id;s.src='/ac-admin/shared/psj-home-3d-layout-v1.js?v=20261220.1';d.head.append(s);})();
