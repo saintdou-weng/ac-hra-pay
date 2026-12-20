@@ -381,7 +381,7 @@
   function show() {
     if (doc.getElementById('hrpay-gate') || ok()) return;
     var box = doc.createElement('div'); box.id = 'hrpay-gate';
-    box.innerHTML = '<form autocomplete="off"><h1>💼 AC-HRA-PAY</h1><p>' + L('請輸入平台密碼', 'Enter the platform password', 'សូមបញ្ចូលពាក្យសម្ងាត់') + '</p>' +
+    box.innerHTML = '<form autocomplete="off"><h1>💼 PSJ HRA-PAY</h1><p>' + L('請輸入平台密碼', 'Enter the platform password', 'សូមបញ្ចូលពាក្យសម្ងាត់') + '</p>' +
       '<input type="password" name="pw" autofocus aria-label="password"><button type="submit">' + L('進入', 'Enter', 'ចូល') + '</button><div class="err" role="alert"></div></form>';
     doc.body.appendChild(box);
     var f = box.querySelector('form'), inp = f.querySelector('input'), err = f.querySelector('.err');
