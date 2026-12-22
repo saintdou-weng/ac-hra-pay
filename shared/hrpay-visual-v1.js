@@ -83,7 +83,45 @@ if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',boot,{once:tru
 })();
 
 /* VRT appearance v14 (Admin OS excluded) */
-(function(){if(!/\/(?:ac-hra-pay|ac-hra-portal|ac-gascheck|ac-gas-sec|ac-ga-exp|ac-audit|vrt-prod|PSJHR)\//i.test(location.pathname)||window.VRTSurface14||document.querySelector('script[src*="vrt-surface-v14.js"]'))return;let x=document.createElement('script');x.src='https://saintdou-weng.github.io/ac-hra-pay/shared/vrt-surface-v14.js?v=20261206.23';x.defer=true;(document.head||document.documentElement).append(x)})();
+(function(){if(!/\/(?:ac-hra-pay|ac-hra-portal|ac-gascheck|ac-gas-sec|ac-ga-exp|ac-audit|vrt-prod|PSJHR)\//i.test(location.pathname)||window.VRTSurface14||document.querySelector('script[src*="vrt-surface-v14.js"]'))return;let x=document.createElement('script');x.src='https://saintdou-weng.github.io/ac-hra-pay/shared/vrt-surface-v14.js?v=20261222.ink1';x.defer=true;(document.head||document.documentElement).append(x)})();
 
 /* Shared VRT display-only fold control; independent of motion preferences. */
 (function(){if(!/^\/(?:ac-hra-pay|ac-hra-portal|ac-gascheck|ac-gas-sec|ac-ga-exp|ac-audit)\//i.test(location.pathname)||window.VRTSectionFold||document.querySelector('script[src*="vrt-section-fold-v1.js"]'))return;if(new URLSearchParams(location.search).has('qr'))return;const s=document.createElement('script');s.src='https://saintdou-weng.github.io/ac-admin/shared/vrt-section-fold-v1.js?v=20261212.2';s.defer=true;(document.head||document.documentElement).appendChild(s)})();
+
+/* 20261222: HRA Pay action row and sticky tabs. Move only display controls; preserve existing handlers. */
+(()=>{'use strict';const d=document,h=d.documentElement,w=window;if(!/^\/ac-hra-pay\//i.test(location.pathname)||w.top!==w.self||new URLSearchParams(location.search).has('qr'))return;
+let queued=false,head=null,ro=null;
+const style=d.createElement('style');style.id='hrpayCompactHeader20261222';
+style.textContent=`
+header[data-hrpay-header] [data-hrpay-toolbar]{min-width:0;max-width:100%;align-items:center;gap:4px}
+header[data-hrpay-header] [data-hrpay-toolbar]>*{flex-shrink:0}
+header[data-hrpay-header] [data-hrpay-toolbar] .psj-shared-tools{margin-inline-start:0!important;gap:3px!important}
+[data-hrpay-sticky-tabs]{top:var(--hrpay-head-h,57px)!important}
+[data-hrpay-tab-row]{display:flex!important;flex-flow:row nowrap!important;gap:4px!important;align-items:stretch!important;overflow-x:auto!important;min-width:0!important;max-width:100%!important;scrollbar-width:thin}
+[data-hrpay-tab-row]>button[data-vrt-menu-key],[data-hrpay-tab-row]>a[data-vrt-menu-key]{flex:0 0 auto!important;width:auto!important;min-width:max-content!important;max-width:none!important;white-space:nowrap!important;line-height:1.25!important;height:auto!important;padding:7px 10px!important;overflow:visible!important;letter-spacing:normal!important}
+@media(max-width:620px){
+header[data-hrpay-header] [data-hrpay-head-row]{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:3px 5px!important;padding:4px 6px!important;min-width:0!important;max-width:100%!important}
+header[data-hrpay-header] [data-hrpay-title]{min-width:0!important;flex:1 1 120px!important;margin:0!important}
+header[data-hrpay-header] [data-hrpay-title] h1{font-size:13px!important;line-height:1.2!important;overflow-wrap:anywhere!important;margin:0!important}
+header[data-hrpay-header] [data-hrpay-title] p{display:none!important}
+header[data-hrpay-header] [data-hrpay-brand-icon]{width:26px!important;height:26px!important;font-size:15px!important}
+header[data-hrpay-header] [data-hrpay-toolbar]{display:flex!important;flex:1 1 100%!important;flex-flow:row wrap!important;justify-content:flex-start!important;align-items:center!important;width:100%!important;max-width:100%!important;margin:0!important;gap:3px!important}
+header[data-hrpay-header] [data-hrpay-toolbar] :is(button,a){min-height:28px!important;line-height:1.15!important;white-space:nowrap!important;letter-spacing:normal!important;padding:3px 5px!important;font-size:11px!important}
+header[data-hrpay-header] [data-hrpay-toolbar] [data-hrpay-icon-tool]>span[data-en],header[data-hrpay-header] [data-hrpay-toolbar] [data-hrpay-icon-tool]>span[data-i]{display:none!important}
+header[data-hrpay-header] [data-hrpay-toolbar] [data-hrpay-icon-tool]{min-width:28px!important;justify-content:center!important}
+header[data-hrpay-header] [data-hrpay-toolbar] .psj-shared-tools>button,header[data-hrpay-header] [data-hrpay-toolbar] .psj-shared-tools>a{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;padding:0!important}
+[data-hrpay-tab-row]>button[data-vrt-menu-key],[data-hrpay-tab-row]>a[data-vrt-menu-key]{font-size:12px!important;padding:6px 9px!important}
+}
+`;d.head.append(style);
+function measure(){if(!head)return;const val=Math.ceil(head.getBoundingClientRect().height)+'px';if(h.style.getPropertyValue('--hrpay-head-h')!==val)h.style.setProperty('--hrpay-head-h',val)}
+function scan(){queued=false;const hdr=d.querySelector('header');if(!hdr)return;const lang=[...hdr.querySelectorAll('button,a,select')].find(x=>/toggleLang|setLang|switchLang/i.test(x.getAttribute('onclick')||'')||/^(中\s*[/／]\s*EN|繁中|EN|ខ្មែរ)$/i.test(x.textContent.trim()));let host=hdr.querySelector('.hright,.brand-row .lang,.header-actions,.tools,[data-hrpay-toolbar]');
+if(!host&&lang)host=lang.closest('.flex.flex-wrap')||lang.parentElement;if(!host)host=hdr.querySelector('.lang,.actions,.hright')||hdr.lastElementChild;if(!host||host===hdr)host=hdr;
+if(!hdr.hasAttribute('data-hrpay-header'))hdr.setAttribute('data-hrpay-header','');if(!host.hasAttribute('data-hrpay-toolbar'))host.setAttribute('data-hrpay-toolbar','');
+const row=hdr.firstElementChild;if(row&&row!==host&&row.classList.contains('flex')){row.setAttribute('data-hrpay-head-row','');let title=row.querySelector('h1')?.parentElement;if(title&&title!==row&&title!==host)title.setAttribute('data-hrpay-title','');let icon=row.firstElementChild;if(icon&&icon!==title&&icon!==host&&icon.classList.contains('shrink-0'))icon.setAttribute('data-hrpay-brand-icon','')}
+for(const el of host.querySelectorAll('button,a')){if(el.closest('.psj-shared-tools,#vmBox')||el.hasAttribute('data-hrpay-icon-tool'))continue;const label=el.querySelector(':scope > span[data-en],:scope > span[data-i]');if(!label)continue;const direct=[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();if(!direct&&!el.querySelector(':scope > svg'))continue;if(!el.title)el.title=label.textContent.trim();if(!el.getAttribute('aria-label'))el.setAttribute('aria-label',label.textContent.trim());el.setAttribute('data-hrpay-icon-tool','')}
+for(const row of d.querySelectorAll('[data-vrt-menu-order$="-tabs"]')){if(!row.hasAttribute('data-hrpay-tab-row'))row.setAttribute('data-hrpay-tab-row','');let p=row.parentElement;if(p&&getComputedStyle(p).position==='sticky')p.setAttribute('data-hrpay-sticky-tabs','')}
+if(head!==hdr){ro?.disconnect();head=hdr;ro=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;ro?.observe(head)}measure();
+if(!d.getElementById('psjCompactToolsCss')&&!d.querySelector('script[src*="psj-compact-tools-v1.js"]')){const el=d.createElement('script');el.src='https://saintdou-weng.github.io/ac-admin/shared/psj-compact-tools-v1.js?v=20261222.hrpay1';el.defer=true;d.head.append(el)}
+}
+function schedule(){if(!queued){queued=true;requestAnimationFrame(scan)}}function init(){scan();new MutationObserver(schedule).observe(d.body,{childList:true,subtree:true});w.addEventListener('resize',schedule,{passive:true})}if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
