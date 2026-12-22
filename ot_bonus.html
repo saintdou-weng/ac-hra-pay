@@ -43,15 +43,15 @@
 </head>
 <body class="text-slate-800">
 
-<header class="bg-white border-b border-slate-200 sticky top-0 z-40">
-  <div class="max-w-screen-2xl mx-auto px-4 py-2.5 flex flex-wrap items-center gap-3">
+<header data-hrpay-header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+  <div data-hrpay-head-row class="max-w-screen-2xl mx-auto px-4 py-2.5 flex flex-wrap items-center gap-3">
     <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 flex items-center justify-center text-white font-bold text-lg shrink-0">⏱</div>
     <div class="mr-2">
       <h1 class="text-base font-bold leading-tight">OT / Bonus / Special OT Analytics</h1>
       <p class="text-[10px] text-slate-400 mt-0.5">Vantage River Textiles · Phnom Penh
         <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-600 font-mono border border-emerald-100">v3.9.15</span></p>
     </div>
-    <div class="flex items-center gap-1.5 ml-auto flex-wrap">
+    <div data-hrpay-toolbar class="flex items-center gap-1.5 ml-auto flex-wrap">
       <a class="no-print flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-md border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100" href="https://saintdou-weng.github.io/psjhr/#bonus" target="_blank" rel="noopener" title="PSJHR 生產獎金試算（逐人、規則可調、跟這裡的實發與核可狀態對照）">🧮 <span data-en="Bonus simulation">生產獎金試算</span></a>
       <div class="no-print flex items-center rounded-md border border-sky-200 bg-sky-50 overflow-hidden">
         <button id="btn-cloud-up" onclick="cloudUpload()" title="上傳至雲端"
@@ -95,8 +95,8 @@
 </div>
 
 <!-- TABS -->
-<div class="bg-white border-b border-slate-200 sticky top-[57px] z-30 no-print">
-  <div class="max-w-screen-2xl mx-auto px-4 flex gap-1 overflow-x-auto" data-vrt-menu-order="ot_bonus-tabs">
+<div data-hrpay-sticky-tabs class="bg-white border-b border-slate-200 sticky top-[57px] z-30 no-print">
+  <div class="max-w-screen-2xl mx-auto px-4 flex gap-1 overflow-x-auto" data-hrpay-tab-row data-vrt-menu-order="ot_bonus-tabs">
     <button id="tab-dash"   onclick="goTab('dash')"   class="tab-active text-sm px-4 py-3 whitespace-nowrap transition" data-en="📊 Dashboard" data-vrt-menu-key="dash">📊 儀表板</button>
     <button id="tab-time"   onclick="goTab('time')"   class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="📅 Time Detail" data-vrt-menu-key="time">📅 時間明細</button>
     <button id="tab-dept"   onclick="goTab('dept')"   class="tab-inactive text-sm px-4 py-3 whitespace-nowrap transition" data-en="🏭 By Department" data-vrt-menu-key="dept">🏭 部門分析</button>
@@ -1536,11 +1536,12 @@ window.addEventListener('load',function(){
 <!-- VRT swipe-tabs：左右滑動（手指／滑鼠拖曳）切換分頁，只聽手勢、不改資料 -->
 <script src="https://saintdou-weng.github.io/ac-admin/shared/swipe-tabs.js?v=20261207.0432" defer></script>
 <script src="../ac-hra-portal/shared/ui-fx.js?v=20261207.0432" defer></script>
-<script src="shared/hrpay-visual-v1.js?v=20261207.0432" defer></script>
+<script src="shared/hrpay-visual-v1.js?v=20261222.hrpay1" defer></script>
 <script src="../ac-hra-portal/shared/row-keynote.js?v=20261207.0432" defer></script>
 <!-- 2026-11-26 Paul：OT 儀表板 5 張卡點了要有部門／走勢／明細，可點開（跟入離職同一個標準） -->
 <script src="shared/ot-kn.js?v=1" defer></script>
 <script src="shared/hrpay-special-ot-20261207.js?v=2"></script>
 <script src="../ac-ga-exp/shared/vrt-multi-filter.js?v=20261213.1"></script><script>VRTMulti.auto();</script>
+<script src="https://saintdou-weng.github.io/ac-admin/shared/psj-compact-tools-v1.js?v=20261222.hrpay1" defer></script>
 </body>
 </html>
