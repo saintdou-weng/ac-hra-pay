@@ -996,6 +996,10 @@ const MNMAP2 = {jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',
 
 function keyFromFilename(name){
   const s=name.toLowerCase();
+  // v4.8 先認完整月份（July-2021 / April-2019）：舊版只認縮寫，"July-2021" 對不到，
+  //   改去讀工作表標題，而 HR 範本常留著上個月的標題，造成月份歸錯（2021 年 7 月預支被歸到 6 月）。
+  let f=s.match(/(january|february|march|april|may|june|july|august|september|semtember|october|november|december)[_\-\s\.']*(\d{4})/);
+  if(f)return`${f[2]}-${MNMAP[f[1]==='semtember'?'september':f[1]]}`;
   let m=s.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[_\-\s\.]*(\d{4})/);
   if(m)return`${m[2]}-${MNMAP2[m[1]]}`;
   m=s.match(/(\d{4})[_\-](0[1-9]|1[0-2])/);
