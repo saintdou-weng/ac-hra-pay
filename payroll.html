@@ -1287,7 +1287,7 @@ function buildPayrollProjection(entry){
 
 function buildAdvanceProjection(entry){
   // Advance 檔的 col36（totalSalary）即首期實發金額
-  const rows=(entry.advanceRecords||[]).map(r=>({
+  const rows=hpNoExpat(entry.advanceRecords||[]).map(r=>({
     employeeId:String(r.id), name:r.nameLat||r.nameKh||'', dept:r.dept||'Other',
     period:entry.periodKey, advanceAmount:_round2(r.totalSalary)
   }));
@@ -1375,7 +1375,24 @@ async function pushProjection(entry){
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 //  AUDIT ENGINE
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-function runAudit(advArr, payArr){
+// 2026-12-26 外籍幹部不顯示在 HRA-PAY 薪資（原始匯入資料不動，只在畫面、統計、對外快照擋掉）
+var HP_EXPAT_RE=/expat|外籍|foreign|taiwan|台籍|台幹|陸籍|china|chinese|philippin|菲籍|malaysia/i;
+var HP_EXPAT_NAMES=new Set();
+function hpNameKey(v){return String(v||'').toUpperCase().replace(/[^A-Z]/g,'');}
+function hpIsExpat(r){if(!r)return false;
+  if(HP_EXPAT_RE.test([r.dept,r.section,r.position,r.nationality].join(' ')))return true;
+  if(r.nationality&&!/cambod|khmer|ខ្មែរ|កម្ពុជា|柬/i.test(r.nationality))return true;
+  var k=hpNameKey(r.nameLat||r.nameEn||r.name);return !!(k&&k.length>=6&&HP_EXPAT_NAMES.has(k));}
+function hpNoExpat(arr){return (arr||[]).filter(function(r){return !hpIsExpat(r)});}
+async function hpLoadExpatNames(){var add=function(v){var k=hpNameKey(v);if(k.length>=6)HP_EXPAT_NAMES.add(k)};
+  try{var db=await new Promise(function(res,rej){var q=indexedDB.open('ac_hra_certificate_visa_v1');q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}});
+    if(db.objectStoreNames.contains('snapshots')){var st=await new Promise(function(res){var g=db.transaction('snapshots').objectStore('snapshots').get('main');g.onsuccess=function(){res(g.result)};g.onerror=function(){res(null)}});
+      ((st&&st.people)||[]).forEach(function(p){if(!p)return;add(p.nameEn);add(p.nickname);
+        var w=String(p.nameEn||'').trim().split(/\s+/);if(w.length>=2){add(w.slice().reverse().join(' '));}});}
+    db.close();}catch(e){}
+  return HP_EXPAT_NAMES.size;}
+function runAudit(advArr, payArr){return hpNoExpat(runAudit0_(advArr,payArr));}
+function runAudit0_(advArr, payArr){
   const advMap={};
   (advArr||[]).forEach(r=>{advMap[r.id]=r;});
 
@@ -3469,10 +3486,12 @@ function renderCompare(){
 function destroyComparChart(id){if(_compareCharts[id]){_compareCharts[id].destroy();delete _compareCharts[id];}}
 async function init(){
   try{
+    try{await hpLoadExpatNames();}catch(_e){}
     await idbOpen();
     // Load all periods from IDB into memory
     const all=await idbGetAll();
     all.forEach(e=>{
+      if(Array.isArray(e.mergedRecords))e.mergedRecords=hpNoExpat(e.mergedRecords);
       if(payFixLegacyEntry(e)){
         const pay=e.payrollRecords||[], adv=e.advanceRecords||[];
         e.mergedRecords=pay.length?runAudit(adv,pay):runAudit([],adv);
