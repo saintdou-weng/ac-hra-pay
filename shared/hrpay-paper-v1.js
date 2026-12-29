@@ -103,6 +103,37 @@
     var y = m[1].length === 4 ? m[1] : m[2], mo = m[1].length === 4 ? m[2] : m[1];
     return +mo >= 1 && +mo <= 12 ? y + '-' + ('0' + (+mo)).slice(-2) : '';
   }
+  /* A year far from today on a photo (e.g. 2020 for a 2026 form) is a misread: keep years from two years ago
+     to next year, otherwise take the latest year that is not more than a month ahead, and flag it for the reviewer. */
+  function fixYear(v, today) {
+    var s = txt(v), m = s.match(/^(\d{4})-(\d{2})(-(\d{2}))?$/);
+    if (!m) return null;
+    var now = today || new Date(), ty = now.getFullYear(), y = +m[1];
+    if (y >= ty - 2 && y <= ty + 1) return null;
+    var hi = now.getTime() + 31 * 86400000, mo = +m[2] - 1, day = m[4] ? +m[4] : 1;
+    for (var yy = ty + 1; yy >= ty - 1; yy--) {
+      var d = new Date(yy, mo, day);
+      if (d.getMonth() === mo && d.getTime() <= hi) return { value: yy + '-' + m[2] + (m[3] || ''), from: y, to: yy };
+    }
+    return null;
+  }
+  function flag(row, key, hint) {
+    var u = (row._uncertain || []).slice(); if (u.indexOf(key) < 0) u.push(key);
+    Object.defineProperty(row, '_uncertain', { value: u, enumerable: false, writable: true, configurable: true });
+    var h = Object.assign({}, row._hints || {}); h[key] = hint;
+    Object.defineProperty(row, '_hints', { value: h, enumerable: false, writable: true, configurable: true });
+  }
+  function checkYear(out, key) {
+    var f = fixYear(out[key]); if (!f) return;
+    out[key] = f.value;
+    flag(out, key, L('照片讀成 ' + f.from + ' 年，已改成 ' + f.to + ' 年，請確認', 'Read as ' + f.from + ', changed to ' + f.to + '; please check', 'ឆ្នាំ ' + f.from + ' → ' + f.to));
+  }
+  /* The pay month is written once per sheet; rows the reader left blank take the sheet's month. */
+  function sheetPeriod(page) {
+    var n = {}, best = '', top = 0;
+    ((page && page.rows) || []).forEach(function (r) { var p = monthOf(r.period) || monthOf(r.date); if (p) { n[p] = (n[p] || 0) + 1; if (n[p] > top) { top = n[p]; best = p; } } });
+    return best;
+  }
   function hoursOf(row) {
     var h = num(row.hours); if (h != null) return h;
     var S = g.VRTLogScan; if (!S) return null;
@@ -158,6 +189,15 @@
     ]);
   }
 
+  function hintFor(type) {
+    return type === 'paper_ot'
+      ? 'Cambodian garment factory overtime request / overtime list. One row per employee. Employee ID is the staff card number, NOT the row number (No.). Keep Khmer text as written. Signature column: report signed only when a mark is visible; never guess. ' +
+        'Date of each row: the form shows it either in full on the row or once in the header (e.g. Date 22.05.2026, or Month May with day numbers on each row); use the form\'s own year, which may be written with 2 digits (26 = 2026), e.g. in the signature date. These forms are from ' + (new Date().getFullYear() - 1) + ' or ' + new Date().getFullYear() + '.'
+      : 'Cambodian garment factory payment sign-off sheet (wage, allowance, bonus, meal fee or advance). One row per employee. Employee ID is the staff card number, NOT the row number (No.). Amount as printed. Signature / thumbprint column: signed only when a mark is visible, otherwise unsigned or unclear; never guess. ' +
+        'period = the pay month of the whole sheet as YYYY-MM, the same on every row: take it from the title (e.g. "Payroll, Oct \'26" = 2026-10) or from the day columns (e.g. 1-Sep to 15-Sep) with the year from the prepared/sign date on the sheet. ' +
+        'payType: a sheet with one column per day holding riel amounts (e.g. 3,000) and a dollar Total is a meal fee sheet (meal); then amount = the dollar Total and cur = USD.';
+  }
+
   /* ── review (camera / photo / PDF) → check copy ── */
   async function review(file, type, opts) {
     opts = opts || {};
@@ -165,9 +205,7 @@
     await load();
     var ref = await refs(), S = g.VRTLogScan;
     var defPay = guessPay(file && file.name) || 'wage';
-    var hint = type === 'paper_ot'
-      ? 'Cambodian garment factory overtime request / overtime list. One row per employee. Employee ID is the staff card number, NOT the row number (No.). Keep Khmer text as written. Signature column: report signed only when a mark is visible; never guess.'
-      : 'Cambodian garment factory payment sign-off sheet (wage, allowance, bonus, meal fee or advance). One row per employee. Employee ID is the staff card number, NOT the row number (No.). Amount as printed. Signature / thumbprint column: signed only when a mark is visible, otherwise unsigned or unclear; never guess.';
+    var hint = hintFor(type);
     var stats = { added: 0, same: 0, updated: 0 };
     var options = {
       L: L, file: file, title: typeName(type), fields: fields(type, ref),
@@ -175,10 +213,19 @@
       smartModule: 'generic', smartHint: hint, rotatePaper: true, carry: type === 'paper_ot' ? ['date', 'dept'] : ['period', 'payType', 'cur', 'dept'],
       invalid: L('橘框的列還要核對：工號要在員工名冊、日期／期別、時數或簽收狀態要正確。', 'Rows outlined in orange need checking: ID in the employee master, date/period, hours, signature status.', 'ជួរស៊ុមពណ៌ទឹកក្រូចត្រូវពិនិត្យ។'),
       blank: function () { return type === 'paper_ot' ? { date: opts.date || '' } : { period: opts.period || '', payType: defPay, cur: defPay === 'meal' ? 'KHR' : 'USD' }; },
-      prepare: function (row) {
+      prepare: function (row, page) {
         var out = Object.assign({}, row), id = idKey(row.emp), st = id && ref.staff[id];
+        if (row._uncertain) Object.defineProperty(out, '_uncertain', { value: row._uncertain.slice(), enumerable: false, writable: true, configurable: true });
         if (st) { if (!txt(out.name)) out.name = st.name; if (!txt(out.dept)) out.dept = st.dept; }
-        if (type !== 'paper_ot') { if (!out.payType) out.payType = defPay; if (!out.period) out.period = monthOf(row.date) || opts.period || ''; if (!out.cur) out.cur = out.payType === 'meal' ? 'KHR' : 'USD'; }
+        if (type === 'paper_ot') checkYear(out, 'date');
+        else {
+          if (!out.payType) out.payType = defPay;
+          if (!out.period) out.period = monthOf(row.date) || '';
+          if (!out.period) { var sp = sheetPeriod(page); if (sp) { out.period = sp; flag(out, 'period', L('這列沒讀到月份，用同一張表的 ' + sp, 'Month taken from this sheet: ' + sp, sp)); } }
+          if (!out.period) out.period = opts.period || '';
+          checkYear(out, 'period'); checkYear(out, 'date');
+          if (!out.cur) out.cur = out.payType === 'meal' ? 'KHR' : 'USD';
+        }
         var sg = txt(row.sign).toLowerCase();
         out.sign = SIGN.some(function (s) { return s[0] === sg; }) ? sg : /^(✓|✔|v|y|yes|ok|signed|已簽|有)$/.test(sg) ? 'signed' : /^(✗|x|n|no|unsigned|未簽|無)$/.test(sg) ? 'unsigned' : sg ? 'unclear' : '';
         return out;
@@ -385,6 +432,6 @@
     review: review, commit: commit, removeSheet: removeSheet, summary: summary, compare: function () { return refs().then(compare); },
     mountPanel: mountPanel, push: push, pull: pull, syncLabel: syncLabel, onChange: function (f) { listeners.push(f); },
     has: async function (hash) { await load(); return !!(hash && DB.sheets[hash]); },
-    _t: { problem: problem, recKey: recKey, monthOf: monthOf, hoursOf: hoursOf, idKey: idKey, refs: refs, reset: function () { DB = null; SYNC = { state: 'local', at: 0, msg: '' }; } }
+    _t: { hintFor: hintFor, fixYear: fixYear, sheetPeriod: sheetPeriod, problem: problem, recKey: recKey, monthOf: monthOf, hoursOf: hoursOf, idKey: idKey, refs: refs, reset: function () { DB = null; SYNC = { state: 'local', at: 0, msg: '' }; } }
   };
 })(window);
