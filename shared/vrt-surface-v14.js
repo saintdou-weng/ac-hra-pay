@@ -130,7 +130,7 @@ const oldRefresh=w.bgRefreshUI;if(typeof oldRefresh==='function')w.bgRefreshUI=f
 let queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;enhance()})}
 const seen=new WeakSet();function bind(){const palette=d.getElementById('vpBtn');if(palette&&legacy){legacy.style.setProperty('display','none','important');palette.textContent='🎨';palette.title=T('背景、外觀與音樂','Background, appearance & music','ផ្ទៃ រូបរាង និងតន្ត្រី')}for(const id of ['vpPanel','vmPanel']){const p=d.getElementById(id);if(p&&!seen.has(p)){seen.add(p);new MutationObserver(schedule).observe(p,{childList:true,attributes:true,attributeFilter:['hidden']});if(id==='vpPanel')p.addEventListener('click',e=>{if(e.target.closest('[data-w],[data-mw]')){prefs.scene='keep';sync()}},true)}}schedule()}
 new MutationObserver(bind).observe(d.body,{childList:true});bind();sync();
-let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;mark();unifySurface();})}).observe(d.getElementById('page')||d.body,{childList:true,subtree:true});
+let pending=false;new MutationObserver(records=>{if(pending||!records.some(r=>!r.target.closest?.('#kn-mask')&&[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType!==1||!n.matches('#kn-mask'))))return;pending=true;requestAnimationFrame(()=>{pending=false;mark();unifySurface();})}).observe(d.getElementById('page')||d.body,{childList:true,subtree:true});
 }
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
