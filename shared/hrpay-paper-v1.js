@@ -128,6 +128,37 @@
     out[key] = f.value;
     flag(out, key, L('照片讀成 ' + f.from + ' 年，已改成 ' + f.to + ' 年，請確認', 'Read as ' + f.from + ', changed to ' + f.to + '; please check', 'ឆ្នាំ ' + f.from + ' → ' + f.to));
   }
+  /* Handwritten IDs: an ID the roster does not have gets the roster IDs one digit away as hints; an ID the roster
+     has, but in another department than the sheet says, is flagged too (a misread can land on a real person). */
+  function tokens(v) { return (txt(v).toLowerCase().match(/[a-z]{3,}|\d+/g) || []); }
+  function sameDept(a, b) { var A = tokens(a), B = tokens(b); if (!A.length || !B.length) return true; return A.some(function (t) { return B.indexOf(t) >= 0; }); }
+  function nearIds(id, staff) {
+    if (!/^\d{3,5}$/.test(id)) return [];
+    return Object.keys(staff).filter(function (k) {
+      if (k.length !== id.length) return false;
+      var d = 0; for (var i = 0; i < k.length && d < 2; i++) if (k[i] !== id[i]) d++;
+      return d === 1;
+    }).slice(0, 4);
+  }
+  function checkId(out, ref, sheetDept) {
+    var id = idKey(out.emp); if (!id || !ref.hasStaff) return;
+    var st = ref.staff[id];
+    if (!st) {
+      var near = nearIds(id, ref.staff);
+      flag(out, 'emp', L('名冊沒有 ' + id, 'Not in the roster: ' + id, id) + (near.length ? L('；相近：', '; close: ', ': ') + near.map(function (k) { return k + ' ' + (ref.staff[k].name || '') + (ref.staff[k].dept ? '／' + ref.staff[k].dept : ''); }).join('、') : ''));
+    } else if (sheetDept && st.dept && !sameDept(sheetDept, st.dept)) {
+      flag(out, 'emp', L('名冊上 ' + id + ' 是 ' + (st.name || '') + '／' + st.dept + '，表上是 ' + sheetDept + '，請確認工號', 'Roster: ' + id + ' is ' + (st.name || '') + ' / ' + st.dept + ', sheet says ' + sheetDept + ' — check the ID', id + ' ' + st.dept));
+    }
+  }
+  /* A missing signature is the costly mistake, so "not signed" is never taken as final without a person looking. */
+  function checkSign(out) {
+    if (out.sign === 'unsigned') flag(out, 'sign', L('AI 判成未簽，請看原圖確認', 'Read as not signed; check the original', 'មិនចុះហត្ថលេខា? សូមពិនិត្យ'));
+  }
+  function sheetDeptOf(page) {
+    var n = {}, best = '', top = 0;
+    ((page && page.rows) || []).forEach(function (r) { var d = txt(r.dept); if (d) { n[d] = (n[d] || 0) + 1; if (n[d] > top) { top = n[d]; best = d; } } });
+    return best;
+  }
   /* The pay month is written once per sheet; rows the reader left blank take the sheet's month. */
   function sheetPeriod(page) {
     var n = {}, best = '', top = 0;
@@ -191,9 +222,9 @@
 
   function hintFor(type) {
     return type === 'paper_ot'
-      ? 'Cambodian garment factory overtime request / overtime list. One row per employee. Employee ID is the staff card number, NOT the row number (No.). Keep Khmer text as written. Signature column: report signed only when a mark is visible; never guess. ' +
+      ? 'Cambodian garment factory overtime request / overtime list. One row per employee. Employee ID is the staff card number, NOT the row number (No.). Keep Khmer text as written. Signature column: report signed only when a mark is visible; never guess. A signature often starts above its row line or runs into the next row: give each row the mark that sits mostly inside its own signature cell; if a cell has any mark of its own, it is signed; if you cannot tell which row a mark belongs to, use unclear, not unsigned. Handwritten staff IDs: write exactly the digits you see; when a digit could be read two ways (1/4/7, 5/6/7, 3/8), list emp under uncertain. ' +
         'Date of each row: the form shows it either in full on the row or once in the header (e.g. Date 22.05.2026, or Month May with day numbers on each row); use the form\'s own year, which may be written with 2 digits (26 = 2026), e.g. in the signature date. These forms are from ' + (new Date().getFullYear() - 1) + ' or ' + new Date().getFullYear() + '.'
-      : 'Cambodian garment factory payment sign-off sheet (wage, allowance, bonus, meal fee or advance). One row per employee. Employee ID is the staff card number, NOT the row number (No.). Amount as printed. Signature / thumbprint column: signed only when a mark is visible, otherwise unsigned or unclear; never guess. ' +
+      : 'Cambodian garment factory payment sign-off sheet (wage, allowance, bonus, meal fee or advance). One row per employee. Employee ID is the staff card number, NOT the row number (No.). Amount as printed. Signature / thumbprint column: signed only when a mark is visible, otherwise unsigned or unclear; never guess; a mark that starts above the row line or runs into the next row belongs to the row it mostly sits in. Handwritten staff IDs: write exactly the digits you see; when a digit could be read two ways (1/4/7, 5/6/7, 3/8), list emp under uncertain. ' +
         'period = the pay month of the whole sheet as YYYY-MM, the same on every row: take it from the title (e.g. "Payroll, Oct \'26" = 2026-10) or from the day columns (e.g. 1-Sep to 15-Sep) with the year from the prepared/sign date on the sheet, or from the apply month / date written in the header (day.month.year, e.g. "Date Apply 1.3.25" = 2025-03). ' +
         'payType: a sheet with one column per day holding riel amounts (e.g. 3,000) and a dollar Total is a meal fee sheet (meal); then amount = the dollar Total and cur = USD.';
   }
@@ -216,6 +247,7 @@
       prepare: function (row, page) {
         var out = Object.assign({}, row), id = idKey(row.emp), st = id && ref.staff[id];
         if (row._uncertain) Object.defineProperty(out, '_uncertain', { value: row._uncertain.slice(), enumerable: false, writable: true, configurable: true });
+        checkId(out, ref, txt(row.dept) || sheetDeptOf(page));
         if (st) { if (!txt(out.name)) out.name = st.name; if (!txt(out.dept)) out.dept = st.dept; }
         if (type === 'paper_ot') checkYear(out, 'date');
         else {
@@ -228,6 +260,7 @@
         }
         var sg = txt(row.sign).toLowerCase();
         out.sign = SIGN.some(function (s) { return s[0] === sg; }) ? sg : /^(✓|✔|v|y|yes|ok|signed|已簽|有)$/.test(sg) ? 'signed' : /^(✗|x|n|no|unsigned|未簽|無)$/.test(sg) ? 'unsigned' : sg ? 'unclear' : '';
+        checkSign(out);
         return out;
       },
       normalize: function (d) {
@@ -432,6 +465,6 @@
     review: review, commit: commit, removeSheet: removeSheet, summary: summary, compare: function () { return refs().then(compare); },
     mountPanel: mountPanel, push: push, pull: pull, syncLabel: syncLabel, onChange: function (f) { listeners.push(f); },
     has: async function (hash) { await load(); return !!(hash && DB.sheets[hash]); },
-    _t: { hintFor: hintFor, fixYear: fixYear, sheetPeriod: sheetPeriod, problem: problem, recKey: recKey, monthOf: monthOf, hoursOf: hoursOf, idKey: idKey, refs: refs, reset: function () { DB = null; SYNC = { state: 'local', at: 0, msg: '' }; } }
+    _t: { checkId: checkId, checkSign: checkSign, nearIds: nearIds, sameDept: sameDept, hintFor: hintFor, fixYear: fixYear, sheetPeriod: sheetPeriod, problem: problem, recKey: recKey, monthOf: monthOf, hoursOf: hoursOf, idKey: idKey, refs: refs, reset: function () { DB = null; SYNC = { state: 'local', at: 0, msg: '' }; } }
   };
 })(window);
