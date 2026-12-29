@@ -194,7 +194,7 @@
       ? 'Cambodian garment factory overtime request / overtime list. One row per employee. Employee ID is the staff card number, NOT the row number (No.). Keep Khmer text as written. Signature column: report signed only when a mark is visible; never guess. ' +
         'Date of each row: the form shows it either in full on the row or once in the header (e.g. Date 22.05.2026, or Month May with day numbers on each row); use the form\'s own year, which may be written with 2 digits (26 = 2026), e.g. in the signature date. These forms are from ' + (new Date().getFullYear() - 1) + ' or ' + new Date().getFullYear() + '.'
       : 'Cambodian garment factory payment sign-off sheet (wage, allowance, bonus, meal fee or advance). One row per employee. Employee ID is the staff card number, NOT the row number (No.). Amount as printed. Signature / thumbprint column: signed only when a mark is visible, otherwise unsigned or unclear; never guess. ' +
-        'period = the pay month of the whole sheet as YYYY-MM, the same on every row: take it from the title (e.g. "Payroll, Oct \'26" = 2026-10) or from the day columns (e.g. 1-Sep to 15-Sep) with the year from the prepared/sign date on the sheet. ' +
+        'period = the pay month of the whole sheet as YYYY-MM, the same on every row: take it from the title (e.g. "Payroll, Oct \'26" = 2026-10) or from the day columns (e.g. 1-Sep to 15-Sep) with the year from the prepared/sign date on the sheet, or from the apply month / date written in the header (day.month.year, e.g. "Date Apply 1.3.25" = 2025-03). ' +
         'payType: a sheet with one column per day holding riel amounts (e.g. 3,000) and a dollar Total is a meal fee sheet (meal); then amount = the dollar Total and cur = USD.';
   }
 
