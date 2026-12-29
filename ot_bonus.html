@@ -33,6 +33,8 @@
 <style>
 #nav-hint{min-width:0;max-width:100%;white-space:normal}
 #sel-dept+.vrt-mf{flex:1 1 150px;max-width:100%;min-width:120px}
+#sel-year+.vrt-mf,#sel-month+.vrt-mf{flex:1 1 130px;max-width:100%;min-width:110px}
+#sel-year+.vrt-mf>summary,#sel-month+.vrt-mf>summary{min-height:36px}
 #sel-dept+.vrt-mf>summary{min-height:36px}
 #pane-dept .overflow-x-auto,#pane-time .overflow-x-auto,#pane-cmp .overflow-x-auto{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
 #pane-dept table,#pane-time table,#pane-cmp table{min-width:max-content}
@@ -119,14 +121,14 @@
   <!-- 操作台 -->
   <div class="mb-4 bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
     <div class="flex flex-wrap items-center gap-2">
-      <button onclick="stepPeriod(-1)" title="上一期"
-        class="w-9 h-9 rounded-lg border border-slate-200 hover:bg-slate-50 hover:border-teal-400 transition flex items-center justify-center text-slate-500 shrink-0">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg></button>
-      <select id="nav-period" onchange="jumpPeriod(this.value)"
-        class="text-sm font-bold border border-slate-200 rounded-lg px-4 py-2 bg-white outline-none focus:ring-2 focus:ring-teal-200 min-w-[170px] text-center"></select>
-      <button onclick="stepPeriod(1)" title="下一期"
-        class="w-9 h-9 rounded-lg border border-slate-200 hover:bg-slate-50 hover:border-teal-400 transition flex items-center justify-center text-slate-500 shrink-0">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg></button>
+      <select id="sel-year" multiple data-vrt-multi data-label="年份 Year" onchange="onPickYear()"
+        class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white outline-none min-w-[120px]">
+        <option value="" data-en="All years">所有年份 All years</option>
+      </select>
+      <select id="sel-month" multiple data-vrt-multi data-label="月份 Month" onchange="onPickMonth()"
+        class="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white outline-none min-w-[120px]">
+        <option value="" data-en="All months">所有月份 All months</option>
+      </select>
       <span id="nav-hint" class="text-[11px] ml-1"></span>
       <select id="sel-dept" multiple data-vrt-multi data-label="部門 Department" onchange="renderAll()"
         class="ml-auto text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-teal-200 min-w-[180px]">
@@ -808,7 +810,30 @@ function setMode(m){
 function setReportMode(m){
   setUnit(m);
 }
-function jumpPeriod(p){ if(p){ACTIVE=p;renderAll();} }
+/* 2026-12-30 Paul：年月篩選改成跟 PROD sewing 一樣的列表（可複選）：選年＝看每年，選月＝看每月；什麼都沒選＝最新一期。 */
+function pickVals(id){return Array.from(qs('#'+id)?.selectedOptions||[]).map(o=>o.value).filter(Boolean)}
+function pickYears(){return pickVals('sel-year')}
+function pickMonths(){return pickVals('sel-month')}
+function clearPicks(){['sel-year','sel-month'].forEach(id=>{const s=qs('#'+id);if(!s)return;Array.from(s.options).forEach(o=>o.selected=false);s._vrtMfRepaint&&s._vrtMfRepaint();});}
+function onPickYear(){
+  const ys=pickYears(), ms=qs('#sel-month');
+  if(ms&&ys.length){Array.from(ms.options).forEach(o=>{if(o.value&&!ys.includes(o.value.slice(0,4)))o.selected=false;});}
+  if(ys.length&&!pickMonths().length&&UNIT!=='quarter'){setUnit('year');return;}
+  renderAll();
+}
+function onPickMonth(){
+  if(pickMonths().length&&!['day','week','month'].includes(UNIT)){setUnit('month');return;}
+  if(!pickMonths().length&&pickYears().length&&UNIT!=='quarter'){setUnit('year');return;}
+  renderAll();
+}
+/* 有選年或月時，只取選到的期間 */
+function inPick(r){
+  const ym=r.year+'-'+pad(r.month), ms=pickMonths(), ys=pickYears();
+  if(ms.length)return ms.includes(ym);
+  if(ys.length)return ys.includes(String(r.year));
+  return null;
+}
+function jumpPeriod(p){ if(p){clearPicks();ACTIVE=p;renderAll();} }
 function stepPeriod(dir){
   const mode=['day','week'].includes(UNIT)?'month':UNIT;const ps=HRPayPeriods.options(periods().map(p=>p+'-01'),mode).map(o=>o.value.slice(0,7)); if(!ps.length)return;
   const i=ps.indexOf(HRPayPeriods.bounds(ACTIVE,mode).start.slice(0,7));
@@ -860,7 +885,8 @@ function renderAll(){
   showApp();
   buildDeptSelect();
   const ps=periods();
-  if(!ACTIVE) ACTIVE=ps[ps.length-1];
+  if(!ACTIVE||!ps.includes(ACTIVE)) ACTIVE=ps[ps.length-1];
+  syncPicks(ps);
   ['day','week','month','quarter','year'].forEach(k=>{const b=qs('#cu-'+k);b.className=_btn(k===UNIT,'teal');if(k==='day'||k==='week'){b.removeAttribute('data-zh');b.removeAttribute('data-en');b.textContent=T(UNIT_ZH[k],UNIT_EN[k]);}});
   ['month','quarter','year'].forEach(k=>qs('#rp-'+k).className=_btn(k===REPORT_MODE,'teal'));
   ['ot','bonus','special','both','all'].forEach(k=>qs('#ct-'+k).className=_btn(k===TYPE,k==='special'?'orange':'teal'));
@@ -878,19 +904,28 @@ function buildDeptSelect(){
   sel.innerHTML='<option value="">'+T('全廠 All Departments','All Departments')+'</option>'+ds.map(d=>'<option value="'+esc(d)+'"'+(keep.has(d)?' selected':'')+'>'+esc(d)+'</option>').join('');
   if(sel._vrtMfRepaint)sel._vrtMfRepaint();
 }
+/* 依目前類型重建年／月列表（保留仍存在的勾選），並讓 ACTIVE 落在選到的期間 */
+function refillPick(id,vals){
+  const sel=qs('#'+id);if(!sel)return;const sig=JSON.stringify(vals);if(sel.dataset.otOptions===sig)return;sel.dataset.otOptions=sig;
+  const cur=new Set(pickVals(id)), head=sel.options[0]?sel.options[0].cloneNode(true):null;
+  sel.innerHTML='';if(head){head.selected=false;sel.append(head);}
+  vals.forEach(v=>{const o=new Option(v,v);o.selected=cur.has(v);sel.append(o);});
+  if(sel._vrtMfRepaint)sel._vrtMfRepaint();
+}
+function syncPicks(ps){
+  const years=[...new Set(ps.map(p=>p.slice(0,4)))].sort().reverse();
+  refillPick('sel-year',years);
+  const ys=pickYears(), months=ps.filter(p=>!ys.length||ys.includes(p.slice(0,4))).slice().reverse();
+  refillPick('sel-month',months);
+  const ms=pickMonths();
+  if(ms.length)ACTIVE=ms.slice().sort().pop();
+  else if(ys.length){const last=ps.filter(p=>ys.includes(p.slice(0,4))).pop();if(last)ACTIVE=last;}
+}
 function renderNav(){
-  const mode=['day','week'].includes(UNIT)?'month':UNIT;
-  const opts=HRPayPeriods.options(periods().map(p=>p+'-01'),mode);
-  if(ACTIVE&&!opts.some(o=>o.value.slice(0,7)===HRPayPeriods.bounds(ACTIVE,mode).start.slice(0,7)))opts.push({value:HRPayPeriods.bounds(ACTIVE,mode).start,label:HRPayPeriods.label(ACTIVE,mode)});
-  const ps=opts.map(o=>o.value.slice(0,7)), sel=qs('#nav-period');
-  sel.innerHTML=ps.slice().reverse().map(p=>{
-    const [y,m]=p.split('-');
-    return `<option value="${p}">${HRPayPeriods.label(p,mode)}</option>`;
-  }).join('');
-  if(ACTIVE)sel.value=HRPayPeriods.bounds(ACTIVE,mode).start.slice(0,7);
-  const i=ps.indexOf(HRPayPeriods.bounds(ACTIVE,mode).start.slice(0,7));
+  const ps=periods();
   const hasOt=RECS.some(r=>r.type==='ot'), hasBn=RECS.some(r=>r.type==='bonus'), hasSp=RECS.some(r=>r.type==='special');
-  qs('#nav-hint').innerHTML=`<span class="text-slate-400">${i+1} / ${ps.length}</span> `
+  const range=ps.length?`<span class="text-slate-500">${esc(typeLabel(TYPE))} ${T('資料','data')}：${ps[0]} ～ ${ps[ps.length-1]}</span> · `:'';
+  qs('#nav-hint').innerHTML=range
     +(hasOt?`<span class="text-teal-600">✓ ${T('加班','OT')}</span>`:`<span class="text-slate-400">— ${T('無加班表','no OT')}</span>`)
     +' · '+(hasBn?`<span class="text-amber-600">✓ ${T('獎金','Bonus')}</span>`:`<span class="text-slate-400">— ${T('無獎金表','no Bonus')}</span>`)
     +' · '+(hasSp?`<span class="text-orange-600">✓ ${T('特殊加班','Special OT')}</span>`:`<span class="text-slate-400">— ${T('無 Special OT','no Special OT')}</span>`);
@@ -899,6 +934,7 @@ function renderNav(){
 // 依目前時間單位，取出「包含 ACTIVE 的整個區間」的記錄
 function unitSpanRecs(){
   const recs=typedRecs();
+  if(pickMonths().length||pickYears().length)return recs.filter(inPick);
   if(!ACTIVE)return recs;
   const [ay,am]=ACTIVE.split('-').map(Number);
   if(UNIT==='year')    return recs.filter(r=>r.year===ay);
@@ -907,6 +943,9 @@ function unitSpanRecs(){
   return recs.filter(r=>r.year===ay&&r.month===am);   // 日／週／月皆以該月為基數
 }
 function unitSpanLabel(){
+  const ms=pickMonths().sort(), ys=pickYears().sort();
+  if(ms.length)return ms.length<=3?ms.join('、'):`${ms[0]} ～ ${ms[ms.length-1]}（${ms.length} ${T('個月','months')}）`;
+  if(ys.length)return ys.join('、');
   if(!ACTIVE)return '';
   const [ay,am]=ACTIVE.split('-').map(Number);
   if(UNIT==='year')return String(ay);
@@ -1084,7 +1123,7 @@ function renderCmp(){
   if(!hasOt&&!hasBn&&!hasSp){box.innerHTML='';return;}
   const dept=otDepts(),yr={};
   const unit=['day','week'].includes(UNIT)?'month':UNIT;
-  RECS.filter(r=>otDeptMatch(r,dept)&&HRPayPeriods.contains(r.year+'-'+pad(r.month)+'-01',ACTIVE,unit)).forEach(r=>{
+  RECS.filter(r=>{if(!otDeptMatch(r,dept))return false;const pk=inPick(r);return pk===null?HRPayPeriods.contains(r.year+'-'+pad(r.month)+'-01',ACTIVE,unit):pk;}).forEach(r=>{
     const key=HRPayPeriods.key(r.year+'-'+pad(r.month)+'-01',unit);
     const y=yr[key]||(yr[key]={ot:{ppl:0,hour:0,exp:0},bonus:{ppl:0,exp:0},special:{ppl:0,hour:0,exp:0}});
     if(r.type==='ot'){y.ot.ppl+=N(r.ppl);y.ot.hour+=N(r.hour);y.ot.exp+=N(r.expense);}
