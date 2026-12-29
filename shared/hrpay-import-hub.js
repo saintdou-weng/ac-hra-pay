@@ -12,7 +12,7 @@
   'use strict';
   if (g.HRPayHub) return;
   var doc = g.document;
-  var VERSION = '1.1', PAPER_SRC = 'shared/hrpay-paper-v1.js?v=20261230', LOG_KEY = 'hub:log', LIB_SRC = 'shared/hrpay-files.min.js?v=1', XLSX_SRC = 'shared/xlsx.full.min.js';
+  var VERSION = '1.1', PAPER_SRC = 'shared/hrpay-paper-v1.js?v=20261230b', LOG_KEY = 'hub:log', LIB_SRC = 'shared/hrpay-files.min.js?v=1', XLSX_SRC = 'shared/xlsx.full.min.js';
   var DEFAULT_GAS = 'https://script.google.com/macros/s/AKfycbwmmRduvOe5RdnR_iALwEIi_6lQaTq4SXH88jmoIjiHwTsTrW5qnlPTr8PSmOT7C2rdGg/exec';
   function gasUrl() { try { return (localStorage.getItem('hrpay_gas_url') || DEFAULT_GAS).trim(); } catch (_) { return DEFAULT_GAS; } }
 

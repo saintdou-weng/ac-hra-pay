@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>paper AI check (temporary)</title>
+<script src="../shared/vrt-log-scan.js?v=20261216"></script>
+<script src="../shared/hrpay-paper-v1.js?v=20261230b"></script>
+<p>Temporary check page: sends one photo to the AI reader with the page's hint, shows the raw rows. Saves nothing.</p>
+<select id="t"><option value="paper_ot">OT</option><option value="paper_sign">Sign-off</option></select>
+<input type="file" id="f" accept="image/*"> <button id="go">Read</button>
+<pre id="out"></pre>
+<script>
+const sign={key:'sign',label:'Signature',type:'option',options:[['signed','Signed'],['unsigned','Not signed'],['unclear','Unclear']]};
+const common=[{key:'emp',label:'Employee ID',type:'text'},{key:'name',label:'Name',type:'text'},{key:'dept',label:'Dept',type:'text'}];
+const F={paper_ot:[{key:'date',label:'Date',type:'date'},...common,{key:'from',label:'From',type:'time'},{key:'to',label:'To',type:'time'},{key:'hours',label:'Hours',type:'number'},sign,{key:'note',label:'Note (original text)',type:'text'}],
+paper_sign:[{key:'period',label:'Period (YYYY-MM)',type:'text'},{key:'date',label:'Sign date',type:'date'},{key:'payType',label:'Payment',type:'option',options:[['wage','Wage'],['advance','Advance'],['allowance','Allowance'],['bonus','Bonus / subsidy'],['meal','Meal fee'],['other','Other']]},...common,{key:'amount',label:'Amount',type:'number'},{key:'cur',label:'Currency',type:'option',options:[['USD','USD $'],['KHR','KHR ៛']]},sign,{key:'note',label:'Note (original text)',type:'text'}]};
+const out=document.getElementById('out');
+document.getElementById('go').onclick=async()=>{
+  const type=document.getElementById('t').value,file=document.getElementById('f').files[0];if(!file)return;
+  out.textContent='reading…';
+  const img=await createImageBitmap(file),s=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const T=HRPayPaper._t,body={action:'extract',module:'generic',title:type,hint:T.hintFor(type),fields:F[type],mime:'image/jpeg',data:c.toDataURL('image/jpeg',0.82).split(',')[1]};
+  const r=await fetch(VRTLogScan.smart.url(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'}).then(x=>x.json());
+  const per=T.sheetPeriod({rows:(r.rows||[]).map(x=>x.values)});
+  out.textContent='DONE ok='+r.ok+' rows='+(r.rows||[]).length+' sheetPeriod='+per+'\n'+(r.rows||[]).map(x=>{const v=x.values,k=type==='paper_ot'?'date':'period',f=T.fixYear(v[k]);return JSON.stringify(v)+' unsure='+x.uncertain.join('|')+(f?' FIX '+k+'->'+f.value:'');}).join('\n');
+};
+</script>
